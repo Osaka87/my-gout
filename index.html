@@ -1,0 +1,1480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#b8123a">
+<title>My Gout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f1f2,#140a0e);--card:light-dark(#ffffff,#211218);--ink:light-dark(#2a0c17,#fbeef2);--mut:light-dark(#7a5d67,#c3a6b0);
+--line:light-dark(#ecdfe3,#3a2430);--cherry:light-dark(#b8123a,#ff5277);--cherry2:light-dark(#8e0c2c,#d93a60);
+--water:light-dark(#1569d6,#5aa9ff);--head:light-dark(#b8123a,#7a0c27);--waterbg:light-dark(#e6f0fd,#10253f);--ok:light-dark(#178a4a,#4fd189);--mid:light-dark(#c27c00,#ffbf3c);--bad:light-dark(#c4122f,#ff5a6e)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--water);outline-offset:2px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#login{min-height:100vh;display:grid;place-items:center;padding:24px;background:var(--head);color:#fff}
+#login .box{width:100%;max-width:400px}
+#login .logo{width:84px;height:84px;margin-bottom:18px}
+#login h1{font-size:44px;font-weight:900;letter-spacing:-.02em}
+#login p{margin:8px 0 22px;opacity:.92}
+.lf{background:var(--card);color:var(--ink);border-radius:22px;padding:20px;display:grid;gap:12px;box-shadow:0 20px 50px #0004}
+.lf label{font-weight:700;font-size:14px;display:grid;gap:4px}
+input,select,textarea{width:100%;min-height:46px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);font-size:16px}
+textarea{min-height:80px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--water);outline:none}
+.btn{min-height:46px;border:0;border-radius:12px;padding:10px 16px;font-weight:800;background:var(--cherry);color:#fff}
+.btn.alt{background:transparent;color:var(--cherry);border:2px solid var(--cherry)}
+.btn.water{background:var(--water)}
+.btn.ghost{background:transparent;color:var(--mut);font-weight:700}
+.btn.small{min-height:38px;padding:6px 12px;font-size:14px}
+.btn:disabled{opacity:.5}
+.lerr{color:var(--bad);font-weight:700;font-size:14px;min-height:1em}
+.lnote{font-size:13px;color:var(--mut)}
+</style>
+<section id="login">
+  <div class="box">
+    <svg class="logo" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="42" fill="#fff"/><path d="M42 16c-3 8-12 18-12 30a12 12 0 0 0 24 0c0-12-9-22-12-30z" fill="#1569d6"/><circle cx="31" cy="58" r="9" fill="#b8123a"/><circle cx="52" cy="60" r="9" fill="#b8123a"/><path d="M31 49c2-9 8-14 14-17M52 51c-2-8-4-13-7-19" stroke="#178a4a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+    <h1>My Gout</h1>
+    <p id="lsub">Sign in to see your water, pills and attacks.</p>
+    <form class="lf" id="lform" autocomplete="on">
+      <label>Email<input id="lemail" type="email" autocomplete="email" required></label>
+      <label>Password<input id="lpass" type="password" autocomplete="current-password" required minlength="6"></label>
+      <div class="lerr" id="lerr" role="alert"></div>
+      <button class="btn" id="lin" type="submit">Sign in</button>
+      <button class="btn alt" id="lup" type="button">Create account</button>
+      <button class="btn ghost small" id="lforgot" type="button">Forgot password?</button>
+      <div class="lnote">Same email and password as your Filament Ledger and Pay Planner apps. Nothing shows until you sign in.</div>
+    </form>
+  </div>
+</section>
+
+<style>
+header{background:var(--head);color:#fff;padding:calc(12px + env(safe-area-inset-top)) 16px 14px;position:sticky;top:0;z-index:5}
+header .in{max-width:900px;margin:auto;display:flex;align-items:center;gap:12px}
+header .logo{width:38px;height:38px;flex:none}
+header h1{font-size:24px;font-weight:900;flex:1}
+.pill{font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:#ffffff26;white-space:nowrap}
+.pill.ok{background:#ffffff3a}.pill.err{background:#ffd84d;color:#3a1a00}
+.icon{width:44px;height:44px;border-radius:12px;border:0;background:#ffffff22;color:#fff;display:grid;place-items:center;flex:none}
+main{max-width:900px;margin:auto;padding:16px 16px calc(100px + env(safe-area-inset-bottom))}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:6}
+nav .row{display:flex;width:100%;max-width:600px}
+nav button{flex:1;line-height:1.1;text-align:center;border:0;background:none;display:grid;justify-items:center;gap:2px;padding:6px 1px;font-size:11.5px;font-weight:700;color:var(--mut);min-height:54px;border-radius:12px}
+nav button svg{width:24px;height:24px}
+nav button[aria-current=page]{color:var(--cherry);background:light-dark(#fbe7ec,#2d141d)}
+</style>
+<div id="app" class="hide">
+<header><div class="in">
+  <svg class="logo" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="42" fill="#fff"/><path d="M42 16c-3 8-12 18-12 30a12 12 0 0 0 24 0c0-12-9-22-12-30z" fill="#1569d6"/><circle cx="31" cy="58" r="9" fill="#b8123a"/><circle cx="52" cy="60" r="9" fill="#b8123a"/></svg>
+  <h1>My Gout</h1>
+  <span class="pill" id="sync">…</span>
+  <button class="icon" id="gear" aria-label="Settings"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</div></header>
+<main id="view"></main>
+<nav><div class="row" id="nav"></div></nav>
+</div>
+
+<style>
+.card{background:var(--card);border-radius:20px;padding:18px;margin-bottom:14px;border:1px solid var(--line)}
+.card h2{font-size:20px;font-weight:800;margin-bottom:10px}
+.kick{font-size:14px;font-weight:700;color:var(--mut)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center}
+.ring{width:min(200px,44vw);aspect-ratio:1;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring .big{font-size:clamp(34px,9vw,46px);font-weight:900;line-height:1;color:var(--water)}
+.glasses{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 14px}
+.gl{width:30px;height:38px;border:0;padding:0;background:none}
+.gl svg{width:100%;height:100%}
+.brow{display:flex;gap:10px;flex-wrap:wrap}
+.brow .btn{flex:1 1 140px}
+.since{font-size:clamp(52px,14vw,84px);font-weight:900;line-height:.95;color:var(--cherry);letter-spacing:-.03em}
+.banner{background:var(--head);color:#fff;border:0}
+.banner .kick{color:#ffe0e8}
+.banner .btn{background:#fff;color:#b8123a}
+.banner .btn.alt{background:transparent;color:#fff;border-color:#fff}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:44px minmax(0,1fr) 54px;gap:8px;align-items:center;font-size:14px}
+.bar .t{height:14px;background:var(--waterbg);border-radius:99px;overflow:hidden}
+.bar .t i{display:block;height:100%;background:var(--water);border-radius:99px}
+.bar .t i.full{background:var(--ok)}
+.tip{background:var(--waterbg);border:0}
+.tip p{margin:4px 0 0}
+.chk{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.chk:first-of-type{border-top:0}
+.chk .nm{flex:1;font-weight:700}
+.chk .nm small{display:block;font-weight:400;color:var(--mut)}
+.tick{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:none;display:grid;place-items:center;font-weight:900}
+.tick.on{background:var(--ok);border-color:var(--ok);color:#fff}
+</style>
+
+<style>
+.search{display:flex;gap:10px;margin-bottom:10px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px;scrollbar-width:none}
+.chip{flex:none;min-height:40px;border-radius:99px;border:2px solid var(--line);background:var(--card);padding:6px 14px;font-weight:700;font-size:14px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink)}
+.chip.sel{background:var(--cherry);color:#fff;border-color:var(--cherry)}
+.legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.legend div{border-radius:14px;padding:10px;color:#fff;font-weight:800;font-size:14px;line-height:1.2}
+.legend small{display:block;font-weight:500;opacity:.92;margin-top:2px}
+.t-ok{background:var(--ok)}.t-mid{background:var(--mid)}.t-bad{background:var(--bad)}
+.fhero{background:light-dark(#e6f4ec,#0f2a1b);border:0}
+.frbar{position:sticky;bottom:calc(76px + env(safe-area-inset-bottom));display:flex;gap:10px;margin:18px 0 14px;padding:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 6px 20px #0002;z-index:3}
+.frbar .btn:first-child{flex:1}
+.removed{border:2px solid var(--bad)}
+.removed h2{color:var(--bad)}
+.rm{display:grid;gap:2px;padding:8px 0;border-top:1px solid var(--line)}
+.rm:first-of-type{border-top:0}
+.rm span{font-size:14px;color:var(--mut)}
+.frrec .body{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.frrec h4{margin:6px 0;font-size:15px}.frrec ul,.frrec ol{margin:0;padding-inline-start:20px}.frrec li{margin:3px 0}
+.fnote{margin-top:12px;background:light-dark(#fff4d6,#33270a);border-radius:12px;padding:10px 12px;font-size:14px}
+.fcat{font-size:15px;font-weight:800;color:var(--mut);margin:16px 0 6px}
+.food{display:grid;grid-template-columns:12px minmax(0,1fr);gap:12px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:6px}
+.food .d{width:12px;border-radius:6px}
+.food b{font-weight:800}
+.food i{color:var(--mut);font-style:normal;font-size:14px}
+.food p{margin:2px 0 0;font-size:14px;color:var(--mut)}
+.empty{color:var(--mut);text-align:center;padding:30px 10px}
+</style>
+
+<style>
+.rec{background:var(--card);border:1px solid var(--line);border-radius:20px;margin-bottom:12px;overflow:hidden}
+.rec summary{list-style:none;display:grid;grid-template-columns:64px minmax(0,1fr) 44px;gap:12px;align-items:center;padding:12px;cursor:pointer}
+.rec summary::-webkit-details-marker{display:none}
+.rec .ic{width:64px;height:64px;border-radius:16px;display:grid;place-items:center}
+.rec .ic svg{width:44px;height:44px}
+.rec h3{font-size:18px;font-weight:800}
+.rec .meta{font-size:13px;color:var(--mut);margin-top:3px}
+.ni{font-weight:800;color:var(--ok)}
+.fl{font-weight:800;color:var(--cherry)}
+.flnote{background:light-dark(#fbe7ec,#2d141d);border:0;font-size:15px}
+.heart{width:44px;height:44px;border:0;background:none;border-radius:50%;display:grid;place-items:center;color:var(--mut)}
+.heart.on{color:var(--cherry)}
+.rec .body{padding:0 16px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px}
+.rec h4{margin:6px 0;font-size:15px}
+.rec ul,.rec ol{margin:0;padding-inline-start:20px}
+.rec li{margin:3px 0}
+.srv{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--bg);border-radius:14px;padding:8px 12px}
+.srv span{font-weight:800;margin-inline-end:auto}
+.srv b{font-size:22px;font-weight:900;min-width:2ch;text-align:center}
+.sbt{width:44px;height:44px;border-radius:50%;border:2px solid var(--cherry);background:var(--card);color:var(--cherry);font-size:22px;font-weight:900;line-height:1}
+.why{grid-column:1/-1;background:light-dark(#eaf7ef,#0f2a1b);border-radius:12px;padding:10px 12px;font-size:14px}
+</style>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr));gap:10px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.stat b{display:block;font-size:30px;font-weight:900;line-height:1.05;color:var(--cherry)}
+.stat span{font-size:13px;color:var(--mut);font-weight:700}
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:110px;margin-top:8px}
+.months div{display:grid;align-content:end;justify-items:center;gap:4px;height:100%;font-size:11px;color:var(--mut)}
+.months i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:var(--cherry);min-height:3px}
+.months i.z{background:var(--line)}
+.att{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px}
+.att.live{border:2px solid var(--cherry)}
+.att .top{display:flex;gap:10px;align-items:flex-start}
+.att .top>div:first-child{flex:1}
+.att h3{font-size:18px;font-weight:800}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tag{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line)}
+.painbadge{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-content:center;text-align:center;color:#fff;font-weight:900;font-size:22px;line-height:1}
+.painbadge small{font-size:10px;font-weight:700}
+.spark{width:100%;height:48px;margin-top:8px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+</style>
+
+<style>
+.warn{background:light-dark(#fff4d6,#33270a);border:0;font-size:14px}
+.med{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.med:first-of-type{border-top:0}
+.med .pillic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none;color:#fff}
+.med .nm{flex:1}
+.med .nm b{display:block}
+.med .nm small{color:var(--mut)}
+.day{font-weight:800;color:var(--mut);font-size:14px;margin:12px 0 4px}
+.dose{display:grid;grid-template-columns:72px minmax(0,1fr) 44px;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin-bottom:6px}
+.dose .tm{font-weight:800;color:var(--cherry);font-size:14px;white-space:nowrap}
+.dose small{color:var(--mut);display:block}
+.x{width:44px;height:44px;border:0;background:none;border-radius:50%;color:var(--mut);font-size:20px}
+</style>
+
+<style>
+#sheetWrap{position:fixed;inset:0;background:#0007;display:grid;align-items:end;justify-items:center;z-index:20}
+#sheet{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom))}
+@media(min-width:700px){#sheetWrap{align-items:center}#sheet{border-radius:24px}}
+#sheet h2{font-size:22px;font-weight:900;margin-bottom:14px}
+#sheet form{display:grid;gap:14px}
+#sheet label{font-weight:700;font-size:14px;display:grid;gap:6px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts .chip{flex:none}
+.range{display:grid;grid-template-columns:minmax(0,1fr) 54px;gap:12px;align-items:center}
+.range output{font-size:26px;font-weight:900;text-align:center;border-radius:12px;color:#fff;padding:4px 0}
+input[type=range]{min-height:44px;padding:0;border:0;background:none;accent-color:var(--cherry)}
+.sbtn{display:flex;gap:10px;margin-top:6px}
+.sbtn .btn{flex:1}
+#toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:99px;font-weight:700;font-size:14px;z-index:30;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+.foot{font-size:12px;color:var(--mut);text-align:center;margin-top:20px}
+</style>
+<div id="sheetWrap" class="hide"><div id="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="toast" role="status"></div>
+
+<script>
+{
+/* ============ SETTINGS ============ */
+const FB={key:"AIzaSyAJ6wKjyEdsYCEOByQDX9sE_AysIWTcTts",project:"filament-ledger"}; // same login as Filament Ledger / Pay Planner
+const APPDOC="mygout";
+/* ================================== */
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>{d=new Date(d);return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate())};
+const today=()=>ymd(Date.now());
+const dtl=ms=>{const d=new Date(ms);return ymd(d)+"T"+pad(d.getHours())+":"+pad(d.getMinutes())};
+const fmtD=ms=>new Date(ms).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"});
+const fmtDS=ms=>new Date(ms).toLocaleDateString(undefined,{month:"short",day:"numeric"});
+const fmtT=ms=>new Date(ms).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
+const dayMs=864e5;
+const dayDiff=(a,b)=>Math.round((new Date(ymd(b)+"T12:00")-new Date(ymd(a)+"T12:00"))/dayMs);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const painCol=p=>p>=7?"var(--bad)":p>=4?"var(--mid)":"var(--ok)";
+let toastT;
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2200)}
+
+/* ============ CONTENT ============ */
+const FOODS=[
+// [name, italian, tier ok|mid|bad, category, note]
+["Cherries","Ciliegie","ok","Fruit","Linked with fewer attacks in studies. Fresh, frozen or tart cherry juice (unsweetened)."],
+["Strawberries & berries","Fragole, frutti di bosco","ok","Fruit","Low purine, full of vitamin C."],
+["Oranges, kiwi, grapefruit","Arance, kiwi","ok","Fruit","Vitamin C may help lower uric acid. Eat the fruit, not big glasses of juice."],
+["Apples, pears, bananas","Mele, pere, banane","ok","Fruit","Fine daily as whole fruit."],
+["Fruit juice & smoothies (sweetened)","Succhi zuccherati","mid","Fruit","Lots of fructose, which raises uric acid. Keep to a small glass."],
+["Pasta & rice","Pasta, riso","ok","Grains","Low purine. Your best friend: build meals on it with vegetables."],
+["Bread, oats, polenta","Pane, avena, polenta","ok","Grains","Whole grain is fine and keeps you full."],
+["Potatoes","Patate","ok","Vegetables","Low purine, great base for meals."],
+["Tomatoes, peppers, zucchini, eggplant","Pomodori, peperoni, zucchine, melanzane","ok","Vegetables","Eat freely."],
+["Lettuce, cucumber, carrots, onions, garlic","Insalata, cetrioli, carote, cipolle, aglio","ok","Vegetables","Eat freely."],
+["Spinach, asparagus, mushrooms, cauliflower","Spinaci, asparagi, funghi, cavolfiore","ok","Vegetables","Higher in purines, but studies show vegetable purines don't raise gout risk. Fine in normal portions."],
+["Peas","Piselli","ok","Vegetables","Fine in normal portions."],
+["Lentils, chickpeas, beans","Lenticchie, ceci, fagioli","ok","Plant protein","Plant purines are much less of a problem than meat. Good swap for meat."],
+["Tofu & soy","Tofu, soia","ok","Plant protein","Good protein that doesn't raise gout risk like meat does."],
+["Nuts & seeds","Noci, mandorle, semi","ok","Plant protein","Low purine protein snack. A handful a day."],
+["Low-fat milk & yogurt","Latte e yogurt magri","ok","Dairy & eggs","Low-fat dairy is linked with lower uric acid. Great daily choice."],
+["Cheese (mozzarella, ricotta, parmigiano)","Formaggi","ok","Dairy & eggs","Low purine. Watch the salt and fat, but fine."],
+["Eggs","Uova","ok","Dairy & eggs","Low-purine protein. Frittata is your friend."],
+["Chicken & turkey","Pollo, tacchino","mid","Meat","Moderate. Keep to one palm-size portion (about 120 g) a day. Breast is lower than thigh."],
+["Pork & ham","Maiale, prosciutto cotto","mid","Meat","Moderate. Small portions, not every day."],
+["Beef, veal & lamb","Manzo, vitello, agnello","mid","Meat","Red meat raises risk. Keep it small and occasional."],
+["Prosciutto, salami, cured meats","Prosciutto crudo, salame","mid","Meat","Moderate purines plus lots of salt. Small amounts as a treat."],
+["Liver, kidney, sweetbreads, tripe","Fegato, rognone, animelle, trippa","bad","Meat","Organ meats are among the highest in purines. Avoid."],
+["Game: venison, goose, rabbit, duck","Selvaggina, oca, coniglio","bad","Meat","High purine. Avoid, especially during an attack."],
+["Meat broth, gravy & stock cubes","Brodo di carne, dado","bad","Meat","Purines dissolve into the broth. Use vegetable broth instead."],
+["Salmon","Salmone","mid","Fish & seafood","Moderate, and healthy fats. Small portion once or twice a week."],
+["Cod, sole, tilapia, flounder","Merluzzo, sogliola","mid","Fish & seafood","Lower than most fish. A good choice when you want fish."],
+["Tuna","Tonno","mid","Fish & seafood","Moderate to high. Small amounts, not daily."],
+["Shrimp, crab, lobster","Gamberi, granchio, aragosta","mid","Fish & seafood","Moderate to high. Occasional small portions only."],
+["Anchovies","Acciughe, alici","bad","Fish & seafood","One of the highest purine foods. Watch for it in pasta sauces, Caesar dressing and pizza."],
+["Sardines, herring, mackerel","Sardine, aringhe, sgombro","bad","Fish & seafood","Very high purine. Avoid."],
+["Mussels, scallops, clams","Cozze, capesante, vongole","bad","Fish & seafood","Very high purine. Avoid, also spaghetti alle vongole."],
+["Trout, haddock, fish roe","Trota, eglefino, bottarga","bad","Fish & seafood","High purine. Avoid."],
+["Water","Acqua","ok","Drinks","Helps your kidneys flush uric acid. Aim for your daily goal, more during an attack."],
+["Coffee","Caffè","ok","Drinks","Regular coffee is linked with lower uric acid. Espresso is fine."],
+["Tea & sparkling water","Tè, acqua frizzante","ok","Drinks","Good, unsweetened."],
+["Wine","Vino","mid","Drinks","Less risky than beer, but alcohol still raises uric acid. A small glass at most, none during an attack."],
+["Beer (also alcohol-free beer)","Birra","bad","Drinks","Beer is high in purines from yeast. One of the biggest triggers. Even alcohol-free beer has purines."],
+["Spirits & liquor","Superalcolici","bad","Drinks","Raises uric acid. Avoid."],
+["Soda & energy drinks","Bibite zuccherate","bad","Drinks","High-fructose sweeteners raise uric acid. Pick sparkling water."],
+["Honey & sweets with corn syrup","Miele, dolci","mid","Sweets & extras","High fructose. Small amounts."],
+["Yeast extract (Marmite, Vegemite)","Estratto di lievito","bad","Sweets & extras","Very high purine."],
+["Olive oil","Olio d'oliva","ok","Sweets & extras","Use it for cooking instead of butter."],
+];
+
+const RECIPES=[
+{id:"pomodoro",name:"Spaghetti al pomodoro e basilico",meal:"Dinner",time:"20 min",serves:2,ic:"pasta",bg:"#ffe1d6",
+ing:["200 g spaghetti","1 can (400 g) whole peeled tomatoes","2 garlic cloves, sliced","3 tbsp olive oil","Fresh basil","Salt, chili flakes","Parmigiano to serve"],
+steps:["Boil the pasta in salted water.","Warm oil with garlic on low until golden. Add tomatoes, crush them, simmer 12 min with salt and chili.","Toss pasta with sauce and a splash of pasta water. Finish with basil and a little parmigiano."],
+why:"Pasta, tomatoes and olive oil are all low purine. No meat or anchovies needed for big flavour."},
+{id:"ceci",name:"Pasta e ceci",meal:"Lunch",time:"30 min",serves:3,ic:"bowl",bg:"#fbe9c8",
+ing:["200 g small pasta (ditalini)","1 can (400 g) chickpeas, drained","1 onion, 1 carrot, 1 celery stick, chopped","2 tbsp tomato paste","1 L vegetable broth","Rosemary, olive oil, black pepper"],
+steps:["Soften onion, carrot and celery in olive oil 8 min. Add rosemary and tomato paste.","Add chickpeas and broth; simmer 10 min, then mash a third of the chickpeas.","Add pasta and cook in the pot until done. Finish with olive oil and pepper."],
+why:"Chickpeas give protein without the meat purines. Uses vegetable broth, not meat stock."},
+{id:"zucchine",name:"Penne with zucchini, lemon & ricotta",meal:"Dinner",time:"20 min",serves:2,ic:"pasta",bg:"#e3f3d6",ni:1,
+ing:["200 g penne","2 zucchini, grated","150 g light ricotta","Zest and juice of 1 lemon","1 garlic clove","Olive oil, mint or basil, salt"],
+steps:["Cook the penne.","Sauté garlic and zucchini in olive oil 5 min.","Mix ricotta with lemon zest, juice and a splash of pasta water. Toss everything together with herbs."],
+why:"Low-fat dairy and vitamin C from lemon, both linked with lower uric acid."},
+{id:"zucca",name:"Risotto alla zucca",meal:"Dinner",time:"35 min",serves:3,ic:"bowl",bg:"#ffe3bf",ni:1,
+ing:["250 g arborio rice","400 g butternut squash, diced","1 onion, chopped","1 L hot vegetable broth","40 g parmigiano","Olive oil, sage, salt, pepper"],
+steps:["Soften onion in olive oil, add squash and cook 5 min.","Add rice and toast 1 min. Add broth a ladle at a time, stirring, about 18 min.","Off the heat, stir in parmigiano and sage."],
+why:"Rice and squash are low purine. Vegetable broth instead of chicken or beef stock."},
+{id:"cacciatore",name:"Light chicken cacciatore",meal:"Dinner",time:"45 min",serves:3,ic:"pot",bg:"#ffd9d9",
+ing:["360 g chicken breast (about 120 g a person)","1 can tomatoes","1 pepper, 1 onion, sliced","Olives, rosemary, garlic","Olive oil","Serve with polenta or potatoes"],
+steps:["Brown the chicken in olive oil, set aside.","Soften onion, pepper and garlic. Add tomatoes, olives, rosemary.","Return chicken, cover and simmer 25 min. Serve with polenta or potatoes."],
+why:"Keeps meat to one modest portion and fills the plate with low-purine vegetables and polenta."},
+{id:"frittata",name:"Potato & onion frittata",meal:"Lunch",time:"25 min",serves:2,ic:"egg",bg:"#fff1b8",ni:1,
+ing:["5 eggs","2 potatoes, thinly sliced","1 onion, sliced","30 g parmigiano","Olive oil, parsley, salt"],
+steps:["Fry potatoes and onion in olive oil until soft, 12 min.","Beat eggs with parmigiano, parsley and salt; pour into the pan.","Cook on low 6 min, flip with a plate, cook 3 min more."],
+why:"Eggs are a low-purine protein, a great swap for meat."},
+{id:"minestrone",name:"Minestrone (no broccoli)",meal:"Lunch",time:"40 min",serves:4,ic:"bowl",bg:"#dff0d0",fl:1,
+ing:["1 onion, 2 carrots, 2 celery sticks","2 potatoes, 1 zucchini, diced","1 can white beans","1 can tomatoes","1.5 L vegetable broth","100 g small pasta","Basil, olive oil, parmigiano"],
+steps:["Soften onion, carrots and celery in olive oil.","Add potatoes, zucchini, tomatoes and broth; simmer 20 min.","Add beans and pasta, cook 10 min. Serve with olive oil and parmigiano."],
+why:"Lots of water and vegetables, plant protein from beans, no meat stock."},
+{id:"merluzzo",name:"Baked cod with cherry tomatoes",meal:"Dinner",time:"25 min",serves:2,ic:"fish",bg:"#d9ecff",ni:1,
+ing:["2 cod fillets (about 120 g each)","250 g cherry tomatoes, halved","Olives, capers, garlic","Lemon, parsley, olive oil","Potatoes or rice on the side"],
+steps:["Heat oven to 200 °C / 400 °F.","Put cod in a dish, surround with tomatoes, olives, capers, garlic and oil.","Bake 15 min. Finish with lemon and parsley."],
+why:"Cod is one of the lower-purine fish. Keep it to one portion and skip anchovy-based sauces."},
+{id:"parmigiana",name:"Baked eggplant parmigiana",meal:"Dinner",time:"60 min",serves:4,ic:"pot",bg:"#eadcf5",ni:1,
+ing:["2 large eggplants, sliced","700 ml tomato passata","250 g mozzarella","50 g parmigiano","Basil, olive oil, salt"],
+steps:["Brush eggplant with oil and bake at 200 °C / 400 °F for 20 min (no frying).","Layer passata, eggplant, mozzarella, basil and parmigiano in a dish.","Bake 30 min. Rest 10 min before cutting."],
+why:"A meat-free main with cheese for protein. Baking keeps it lighter."},
+{id:"caprese",name:"Insalata caprese & whole-grain bread",meal:"Lunch",time:"10 min",serves:2,ic:"salad",bg:"#ffe0e0",
+ing:["3 ripe tomatoes","250 g mozzarella (or light)","Fresh basil","Olive oil, salt, pepper","Whole-grain bread"],
+steps:["Slice tomatoes and mozzarella.","Layer with basil, drizzle with olive oil, season.","Serve with bread."],
+why:"No-cook, low purine, and dairy is on your side."},
+{id:"oats",name:"Overnight oats with cherries",meal:"Breakfast",time:"5 min + night",serves:1,ic:"bowl",bg:"#ffd6e0",
+ing:["50 g oats","150 g low-fat yogurt","80 ml low-fat milk","A handful of cherries (frozen is fine)","1 tsp chia seeds"],
+steps:["Mix oats, yogurt, milk and chia in a jar.","Top with cherries, close and refrigerate overnight.","Eat cold in the morning."],
+why:"Cherries plus low-fat dairy: two of the best-studied gout-friendly foods together."},
+{id:"smoothie",name:"Cherry & yogurt smoothie",meal:"Breakfast",time:"5 min",serves:1,ic:"glass",bg:"#ffd0db",fl:1,ni:1,
+ing:["150 g frozen cherries","150 g low-fat yogurt","1/2 banana","150 ml water or low-fat milk"],
+steps:["Blend everything until smooth.","Drink right away."],
+why:"Cherries, dairy and extra fluid in one glass. No added sugar."},
+{id:"spritz",name:"Cherry-lemon water",meal:"Drink",time:"2 min",serves:1,ic:"glass",bg:"#d9ecff",fl:1,ni:1,
+ing:["400 ml cold sparkling or still water","30 ml unsweetened tart cherry juice","Squeeze of lemon","Ice, mint"],
+steps:["Pour juice and lemon over ice.","Top with water, stir, add mint."],
+why:"Makes your water goal easier. Counts as about 2 glasses."},
+{id:"parfait",name:"Yogurt parfait with cherries & strawberries",meal:"Breakfast",time:"5 min",serves:1,ic:"glass",bg:"#ffd6e0",ni:1,
+ing:["200 g plain low-fat Greek yogurt","A handful of cherries (fresh or thawed frozen)","4 strawberries, sliced","1 tsp maple syrup (optional)","Pinch of cinnamon"],
+steps:["Spoon half the yogurt into a glass, add half the fruit.","Repeat the layers, finish with cinnamon and a few drops of maple syrup."],
+why:"High-protein breakfast from low-fat dairy plus cherries. No nuts or granola, so it's low in nickel too."},
+{id:"ricottatoast",name:"Ricotta & blueberry toast",meal:"Breakfast",time:"5 min",serves:1,ic:"salad",bg:"#e4e3ff",ni:1,
+ing:["2 slices white sourdough bread","100 g light ricotta","Handful of blueberries","Lemon zest","1 tsp honey (optional)"],
+steps:["Toast the bread.","Spread ricotta, top with blueberries and lemon zest, drizzle a little honey if you like."],
+why:"Ricotta is a low-purine protein; berries add vitamin C."},
+{id:"scramble",name:"Pepper & feta egg scramble",meal:"Breakfast",time:"10 min",serves:1,ic:"egg",bg:"#fff1b8",ni:1,
+ing:["3 eggs","1/2 red pepper, diced","2 green onions, sliced","30 g light feta","1 tsp olive oil","White toast to serve"],
+steps:["Soften pepper and onion in olive oil 3 min.","Add beaten eggs, stir gently on low until just set.","Crumble feta on top, serve with toast."],
+why:"Eggs give you a filling protein breakfast with almost no purines."},
+{id:"cottage",name:"Cottage cheese & peach bowl",meal:"Breakfast",time:"3 min",serves:1,ic:"bowl",bg:"#ffe3bf",ni:1,
+ing:["200 g low-fat cottage cheese","1 ripe peach (or canned in juice, drained)","Cinnamon","A few mint leaves"],
+steps:["Slice the peach over the cottage cheese.","Sprinkle cinnamon and mint."],
+why:"About 25 g of protein from dairy, which is linked with lower uric acid."},
+{id:"orzo",name:"Lemon chicken & orzo soup",meal:"Lunch",time:"30 min",serves:4,ic:"bowl",bg:"#fff4c2",ni:1,
+ing:["240 g chicken breast (60 g a person)","150 g orzo pasta","1 onion, 2 carrots, 2 celery sticks, diced","1.5 L vegetable broth","Juice of 1 lemon","Parsley, olive oil, pepper"],
+steps:["Soften onion, carrots and celery in olive oil.","Add broth and whole chicken breast; simmer 15 min, then lift out and shred.","Add orzo, cook 8 min, return chicken, finish with lemon and parsley."],
+why:"A small amount of chicken spread over 4 bowls, vegetable broth instead of chicken stock, and lots of fluid."},
+{id:"risofreddo",name:"Insalata di riso (Italian rice salad)",meal:"Lunch",time:"25 min",serves:4,ic:"salad",bg:"#e3f3d6",ni:1,
+ing:["300 g white rice","3 hard-boiled eggs, chopped","1 red pepper, 1 cucumber, diced","125 g mini mozzarella","Cherry tomatoes, basil","Olive oil, lemon, salt"],
+steps:["Boil the rice, rinse under cold water and drain well.","Mix with eggs, vegetables and mozzarella.","Dress with olive oil, lemon and salt. Keeps 2 days in the fridge – great for work."],
+why:"Rice, eggs and dairy are all low purine. Packs well for long shifts."},
+{id:"patatine",name:"Potato, egg & zucchini salad",meal:"Lunch",time:"25 min",serves:2,ic:"salad",bg:"#e3f3d6",ni:1,
+ing:["400 g small potatoes","1 zucchini, sliced lengthwise","3 eggs","Red onion, parsley","Olive oil, lemon, Dijon mustard"],
+steps:["Boil potatoes 15 min and eggs 9 min; grill zucchini in a pan.","Halve potatoes, quarter eggs, chop zucchini.","Toss with onion, parsley and a lemon-mustard dressing."],
+why:"Filling and low purine, with no meat needed."},
+{id:"peperoni",name:"Rice & ricotta stuffed peppers",meal:"Lunch",time:"45 min",serves:4,ic:"pot",bg:"#ffd9d9",ni:1,
+ing:["4 bell peppers, tops cut off","250 g cooked white rice","200 g light ricotta","1 zucchini, grated","50 g parmigiano","Basil, olive oil, salt"],
+steps:["Heat oven to 190 °C / 375 °F.","Mix rice, ricotta, zucchini, half the parmigiano and basil; fill the peppers.","Top with the rest of the cheese, drizzle oil, bake 30 min."],
+why:"Meat-free main with dairy protein; peppers add lots of vitamin C."},
+{id:"wrap",name:"Chicken & tzatziki wrap",meal:"Lunch",time:"15 min",serves:2,ic:"salad",bg:"#d9ecff",ni:1,
+ing:["2 large white flour tortillas","200 g cooked chicken breast, sliced","150 g low-fat Greek yogurt","1/2 cucumber, grated and squeezed","1 garlic clove, lemon, dill","Lettuce, tomato"],
+steps:["Mix yogurt, cucumber, garlic, lemon and dill.","Spread on tortillas, add chicken, lettuce and tomato.","Roll tightly and cut in half."],
+why:"One modest portion of lean chicken with a dairy sauce instead of mayo."},
+{id:"pollolimone",name:"Lemon-herb chicken with roasted potatoes",meal:"Dinner",time:"50 min",serves:3,ic:"pot",bg:"#fff1b8",ni:1,
+ing:["360 g chicken breast (120 g a person)","700 g potatoes, cubed","3 carrots, in sticks","Lemon, garlic, rosemary, oregano","3 tbsp olive oil"],
+steps:["Heat oven to 210 °C / 410 °F. Toss potatoes and carrots with oil and rosemary; roast 20 min.","Rub chicken with lemon, garlic, oregano and oil; add to the tray.","Roast 20–25 min more until the chicken is cooked through."],
+why:"Keeps meat to one palm-size portion and fills the plate with low-purine vegetables."},
+{id:"piccata",name:"Sole piccata with rice",meal:"Dinner",time:"20 min",serves:2,ic:"fish",bg:"#d9ecff",ni:1,
+ing:["2 sole or tilapia fillets (about 120 g each)","2 tbsp flour","Juice of 1 lemon","1 tbsp capers","Olive oil, parsley","White rice to serve"],
+steps:["Dust fish with flour, pan-fry in olive oil 2 min a side; set aside.","Add lemon juice, capers and a splash of water; simmer 1 min.","Pour over the fish, add parsley, serve with rice."],
+why:"Sole and tilapia are among the lower-purine fish. Avoid anchovy and sardine versions."},
+{id:"polpette",name:"Turkey meatballs in fresh tomato sauce",meal:"Dinner",time:"40 min",serves:4,ic:"pasta",bg:"#ffe1d6",ni:1,
+ing:["400 g lean ground turkey","1 egg, 30 g parmigiano, 2 tbsp breadcrumbs","800 g fresh ripe tomatoes, chopped (or passata in a glass jar)","Garlic, basil, olive oil","320 g spaghetti"],
+steps:["Mix turkey, egg, parmigiano, breadcrumbs and salt; roll 16 small balls.","Soften garlic in oil, add tomatoes, simmer 10 min; add meatballs and cook 15 min.","Serve over spaghetti with basil."],
+why:"100 g of meat a person, stretched with pasta and sauce. Turkey is a moderate choice; keep it to once or twice a week."},
+{id:"salmone",name:"Baked salmon with dill yogurt & potatoes",meal:"Dinner",time:"30 min",serves:2,ic:"fish",bg:"#ffe0cf",ni:1,
+ing:["2 salmon fillets (about 120 g each)","400 g baby potatoes","150 g low-fat yogurt","Fresh dill, lemon","Olive oil, salt"],
+steps:["Boil potatoes 12 min, then toss with oil and roast with the salmon.","Bake salmon at 200 °C / 400 °F for 12 min.","Mix yogurt, dill and lemon; serve on the side."],
+why:"Salmon is moderate in purines with healthy fats: fine once a week in a small portion."},
+{id:"gnocchi",name:"Gnocchi with fresh tomato & mozzarella",meal:"Dinner",time:"20 min",serves:2,ic:"pasta",bg:"#ffe1d6",ni:1,
+ing:["500 g potato gnocchi","400 g cherry tomatoes, halved","125 g mozzarella, cubed","Garlic, basil, olive oil"],
+steps:["Cook cherry tomatoes with garlic and oil 8 min until soft.","Boil gnocchi until they float, then add to the sauce.","Stir in mozzarella and basil off the heat (alla sorrentina)."],
+why:"Potato gnocchi and cheese: low purine comfort food, ready in 20 minutes."},
+{id:"pastaforno",name:"Baked pasta with ricotta & zucchini",meal:"Dinner",time:"45 min",serves:4,ic:"pot",bg:"#eadcf5",ni:1,
+ing:["320 g penne","3 zucchini, diced","250 g light ricotta","200 g mozzarella","500 ml tomato passata (glass jar)","50 g parmigiano, basil"],
+steps:["Cook penne 3 min less than the packet says. Sauté zucchini 5 min.","Mix pasta, passata, zucchini, ricotta and half the mozzarella.","Top with the rest of the mozzarella and parmigiano; bake at 200 °C / 400 °F for 20 min."],
+why:"A meat-free pasta al forno: the protein comes from cheese, not ragù."},
+{id:"vellutata",name:"Creamy squash & carrot soup",meal:"Dinner",time:"35 min",serves:4,ic:"bowl",bg:"#ffe3bf",fl:1,ni:1,
+ing:["800 g butternut squash, cubed","3 carrots, 1 onion, 1 potato","1.2 L vegetable broth","Low-fat yogurt to swirl","Nutmeg, olive oil, salt","White bread croutons"],
+steps:["Soften onion in oil; add squash, carrots, potato and broth.","Simmer 25 min, then blend smooth with nutmeg and salt.","Serve with a yogurt swirl and croutons."],
+why:"Lots of fluid, vegetables and no meat stock."},
+{id:"dip",name:"Tzatziki with carrot & cucumber sticks",meal:"Snack",time:"10 min",serves:2,ic:"salad",bg:"#e3f3d6",ni:1,
+ing:["200 g low-fat Greek yogurt","1/2 cucumber, grated and squeezed","1 small garlic clove, lemon, dill","2 carrots, 1 cucumber, 1 pepper, in sticks"],
+steps:["Mix yogurt, cucumber, garlic, lemon and dill.","Serve with vegetable sticks."],
+why:"Crunchy snack instead of chips: dairy protein and vegetables."},
+{id:"mela",name:"Baked apple with cinnamon yogurt",meal:"Snack",time:"30 min",serves:2,ic:"bowl",bg:"#ffd9d9",ni:1,
+ing:["2 apples, cored","Cinnamon","1 tsp maple syrup","150 g low-fat yogurt"],
+steps:["Sprinkle apples with cinnamon and maple syrup.","Bake at 190 °C / 375 °F for 25 min.","Serve warm with yogurt."],
+why:"A sweet treat with no added fructose syrup."},
+{id:"ghiaccioli",name:"Cherry yogurt ice pops",meal:"Snack",time:"10 min + freezing",serves:6,ic:"glass",bg:"#ffd0db",ni:1,
+ing:["300 g frozen cherries, thawed","300 g low-fat vanilla yogurt","Ice pop molds"],
+steps:["Blend half the cherries with the yogurt; chop the rest.","Fill molds with both, freeze at least 5 hours."],
+why:"Cherries and dairy in a summer-friendly snack."},
+{id:"melone",name:"Melon & cottage cheese cups",meal:"Snack",time:"5 min",serves:2,ic:"bowl",bg:"#dff0d0",ni:1,
+ing:["1/4 cantaloupe or honeydew, cubed","200 g low-fat cottage cheese","Mint, lime zest"],
+steps:["Divide cottage cheese into cups, top with melon, mint and lime zest."],
+why:"High in water and protein, very low in purines."},
+{id:"cetriolo",name:"Cucumber-lemon-mint water",meal:"Drink",time:"2 min",serves:4,ic:"glass",bg:"#d9ecff",fl:1,ni:1,
+ing:["1 L cold water","1/2 cucumber, sliced","1/2 lemon, sliced","A few mint leaves"],
+steps:["Put everything in a jug and chill 1 hour.","Refill with water through the day; the flavour lasts."],
+why:"Makes plain water easier to drink. One jug is 4 glasses toward your goal."},
+{id:"brodo",name:"Homemade vegetable broth (brodo vegetale)",meal:"Soup",time:"1 h (mostly simmering)",serves:8,ic:"pot",bg:"#e3f3d6",ni:1,fl:1,
+ing:["2 onions, halved","3 carrots, 3 celery sticks","2 ripe tomatoes","1 potato, 1 zucchini","Parsley stems, bay leaf","3 L water, salt"],
+steps:["Put everything in a big pot, bring to a boil.","Simmer gently 50 min, then strain.","Freeze in 500 ml containers so it's ready when an attack starts."],
+why:"The base for every soup here. Meat broth and stock cubes are high in purines, and this replaces them. Make it on a good day, freeze it, and use it on bad days."},
+{id:"pastina",name:"Pastina in brodo",meal:"Soup",time:"10 min",serves:1,ic:"bowl",bg:"#fff4c2",ni:1,fl:1,
+ing:["400 ml vegetable broth","40 g pastina (stelline or ditalini)","1 tbsp parmigiano","A drop of olive oil"],
+steps:["Bring the broth to a boil.","Cook the pastina in it 5–6 min.","Finish with parmigiano and olive oil."],
+why:"The Italian sick-day classic. It's quick to make standing on one foot, and it's mostly liquid, so it counts toward your water."},
+{id:"stracciatella",name:"Stracciatella (egg & parmigiano soup)",meal:"Soup",time:"10 min",serves:2,ic:"bowl",bg:"#fff1b8",ni:1,fl:1,
+ing:["800 ml vegetable broth","2 eggs","30 g parmigiano","Pinch of nutmeg","Parsley, lemon zest"],
+steps:["Beat eggs with parmigiano, nutmeg and parsley.","Bring broth to a simmer, pour in the egg slowly while stirring with a fork.","Cook 1 min until it forms soft ribbons; add lemon zest."],
+why:"Protein from egg and cheese instead of meat, ready in 10 minutes."},
+{id:"zucchinesoup",name:"Creamy zucchini & potato soup",meal:"Soup",time:"25 min",serves:3,ic:"bowl",bg:"#dff0d0",ni:1,fl:1,
+ing:["4 zucchini, sliced","2 potatoes, cubed","1 onion","1 L vegetable broth","2 tbsp light ricotta or a spoon of yogurt","Basil, olive oil, salt"],
+steps:["Soften onion in oil, add zucchini, potatoes and broth.","Simmer 15 min, then blend with ricotta and basil.","Season and serve warm."],
+why:"Very low purine, gentle on the stomach, and smooth enough to eat on the couch with your foot up."},
+{id:"pomodororiso",name:"Tomato & rice soup",meal:"Soup",time:"30 min",serves:3,ic:"bowl",bg:"#ffe1d6",ni:1,fl:1,
+ing:["700 ml tomato passata (glass jar) or fresh tomatoes","100 g white rice","1 onion, 1 carrot","700 ml vegetable broth","Basil, olive oil, parmigiano"],
+steps:["Soften onion and carrot in olive oil.","Add passata and broth, simmer 10 min, then add rice and cook 15 min.","Serve with basil and a little parmigiano."],
+why:"Comforting and filling with rice instead of meat. Tomatoes add vitamin C."},
+{id:"carota",name:"Carrot & ginger soup with yogurt",meal:"Soup",time:"30 min",serves:3,ic:"bowl",bg:"#ffe3bf",ni:1,fl:1,
+ing:["700 g carrots, sliced","1 onion, 1 potato","1 thumb fresh ginger, grated","1 L vegetable broth","Low-fat yogurt to serve","Olive oil, salt"],
+steps:["Soften onion and ginger in oil, add carrots, potato and broth.","Simmer 20 min until soft, then blend.","Serve with a spoon of yogurt."],
+why:"Low purine, light, and the yogurt adds dairy, which is linked with lower uric acid."},
+{id:"porri",name:"Leek & potato soup",meal:"Soup",time:"30 min",serves:4,ic:"bowl",bg:"#eef3dc",ni:1,fl:1,
+ing:["3 leeks, white part, sliced and washed","3 potatoes, cubed","1.2 L vegetable broth","100 ml low-fat milk","Olive oil, salt, pepper, chives"],
+steps:["Soften leeks in olive oil 8 min without browning.","Add potatoes and broth, simmer 20 min.","Blend with the milk; top with chives."],
+why:"Mild and creamy without cream. Potatoes and leeks are low purine."},
+{id:"pappa",name:"Pappa al pomodoro (Tuscan bread & tomato soup)",meal:"Soup",time:"30 min",serves:3,ic:"pot",bg:"#ffd9d9",ni:1,fl:1,
+ing:["200 g stale white bread, torn","700 g ripe tomatoes or passata (glass jar)","2 garlic cloves","700 ml vegetable broth","Lots of basil, olive oil"],
+steps:["Warm garlic in olive oil, add tomatoes and simmer 10 min.","Add broth and bread; cook 10 min, stirring until thick.","Rest 10 min, finish with basil and a drizzle of oil."],
+why:"Uses white bread instead of whole grain (lower in nickel), no meat, very filling."},
+{id:"finocchio",name:"Fennel & potato soup",meal:"Soup",time:"30 min",serves:3,ic:"bowl",bg:"#e8f4e0",ni:1,fl:1,
+ing:["2 fennel bulbs, sliced","2 potatoes, cubed","1 onion","1 L vegetable broth","Lemon zest, olive oil, parmigiano"],
+steps:["Soften onion and fennel in olive oil 8 min.","Add potatoes and broth, simmer 20 min, blend.","Finish with lemon zest and parmigiano."],
+why:"Light and gentle, with low-purine vegetables only."},
+{id:"cetriolofreddo",name:"Chilled cucumber & yogurt soup",meal:"Soup",time:"10 min + chilling",serves:2,ic:"glass",bg:"#d9ecff",ni:1,fl:1,
+ing:["2 cucumbers, peeled","300 g low-fat Greek yogurt","1 small garlic clove","Mint, dill, lemon, salt","A few ice cubes"],
+steps:["Blend everything until smooth.","Chill 1 hour, serve cold."],
+why:"No cooking at all, mostly water and dairy. Good when the joint is hot and you don't want to stand at the stove."},
+{id:"cannelloni",name:"Cannelloni ricotta & zucchini with passata",meal:"Dinner",time:"60 min",serves:4,ic:"pot",bg:"#ffe1d6",ni:1,
+ing:["12 cannelloni tubes (no-boil)","400 g light ricotta","3 zucchini, grated","60 g parmigiano","1 egg","Nutmeg, lemon zest, basil, salt","700 ml tomato passata (glass jar)","125 g light mozzarella"],
+steps:["Heat oven to 190 °C / 375 °F.","Cook the grated zucchini in a dry pan 5–6 min until the water is gone; let cool.","Mix ricotta, zucchini, egg, half the parmigiano, nutmeg, lemon zest and salt. Pipe or spoon into the tubes (a freezer bag with the corner cut works well).","Spread half the passata in a dish, lay the cannelloni in one layer, cover with the rest of the passata so every tube is wet.","Top with torn mozzarella and the rest of the parmigiano. Cover with foil, bake 30 min, uncover and bake 10 min more.","Rest 5 min. 3–4 cannelloni a person, with a salad and a big glass of water."],
+why:"Pasta, ricotta and passata are all low purine, and there's no meat. Made with zucchini so it's low in nickel too. Classic version: use 300 g cooked, squeezed spinach instead of zucchini (fine for gout, but high in nickel)."},
+{id:"funghi",name:"Mushroom risotto (risotto ai funghi)",meal:"Dinner",time:"35 min",serves:3,ic:"bowl",bg:"#efe2d2",ni:1,
+ing:["250 g arborio or carnaroli rice","400 g fresh mushrooms (cremini, white or a mix), sliced","1 onion, finely chopped","1 garlic clove","1.2 L hot vegetable broth","40 g parmigiano","1 tbsp butter or olive oil","Parsley, thyme, lemon zest, salt, pepper"],
+steps:["Keep the vegetable broth hot in a pot.","Cook the mushrooms in olive oil on high heat with the garlic and thyme 6–8 min until golden; salt them and set half aside.","In the same pan soften the onion 4 min, add the rice and toast 1 min.","Instead of wine, add a squeeze of lemon, then add the broth a ladle at a time, stirring, for about 18 min. Stir in the cooked mushrooms halfway.","Off the heat, stir in butter and parmigiano. Top with the mushrooms you set aside, parsley and lemon zest."],
+why:"Mushrooms have purines, but vegetable purines aren't linked to gout attacks. What makes most mushroom risotto a problem is the chicken stock and the wine; this one uses vegetable broth and lemon instead."},
+{id:"crepes",name:"Ricotta & strawberry crêpes",meal:"Breakfast",time:"20 min",serves:2,ic:"egg",bg:"#ffd6e0",ni:1,
+ing:["2 eggs", "120 g flour", "250 ml low-fat milk", "150 g light ricotta", "200 g strawberries, sliced", "1 tsp butter for the pan"],
+steps:["Whisk eggs, flour and milk into a smooth batter.", "Cook thin crêpes in a buttered non-stick pan, 1 min a side.", "Fill with ricotta and strawberries, fold and serve."],
+why:"Eggs, dairy and fruit: a sweet breakfast with almost no purines."},
+{id:"omelette",name:"Zucchini & mozzarella omelette",meal:"Breakfast",time:"10 min",serves:1,ic:"egg",bg:"#fff1b8",ni:1,
+ing:["3 eggs", "1/2 zucchini, grated", "40 g mozzarella, diced", "Basil, salt", "1 tsp olive oil"],
+steps:["Cook the zucchini in oil 3 min.", "Pour in beaten eggs with salt, cook on low until almost set.", "Add mozzarella and basil, fold and serve."],
+why:"A protein breakfast with no meat."},
+{id:"pancakes",name:"Yogurt pancakes with blueberries",meal:"Breakfast",time:"20 min",serves:2,ic:"egg",bg:"#e4e3ff",ni:1,
+ing:["150 g flour", "1 tsp baking powder", "1 egg", "200 g low-fat yogurt", "100 ml low-fat milk", "100 g blueberries", "1 tsp butter"],
+steps:["Mix flour and baking powder; whisk in egg, yogurt and milk.", "Cook small pancakes in a buttered pan, 2 min a side, dropping in blueberries.", "Serve with a spoon of yogurt instead of syrup."],
+why:"Dairy in the batter, berries on top, no sugary syrup."},
+{id:"cherrytoast",name:"Cherry & ricotta toast",meal:"Breakfast",time:"5 min",serves:1,ic:"salad",bg:"#ffd0db",ni:1,
+ing:["2 slices white sourdough", "100 g light ricotta", "80 g cherries, pitted and halved", "Cinnamon"],
+steps:["Toast the bread.", "Spread ricotta, top with cherries and a pinch of cinnamon."],
+why:"Cherries are linked with fewer attacks; ricotta adds protein."},
+{id:"eggmuffin",name:"Baked egg & pepper cups",meal:"Breakfast",time:"25 min",serves:3,ic:"egg",bg:"#fff1b8",ni:1,
+ing:["6 eggs", "1 red pepper, diced", "2 green onions", "40 g feta", "Oregano, salt", "Oil for the tin"],
+steps:["Heat oven to 180 °C / 350 °F, oil a 6-cup muffin tin.", "Divide pepper, onion and feta into the cups, pour in beaten eggs with oregano.", "Bake 18–20 min. Keep 3 days in the fridge for work mornings."],
+why:"Grab-and-go protein for long shifts, with no processed meat."},
+{id:"melonbowl",name:"Melon, yogurt & mint bowl",meal:"Breakfast",time:"5 min",serves:1,ic:"bowl",bg:"#dff0d0",ni:1,fl:1,
+ing:["200 g melon, cubed", "150 g low-fat Greek yogurt", "Mint", "Lime zest"],
+steps:["Spoon yogurt into a bowl, top with melon, mint and lime zest."],
+why:"Lots of water and dairy: good on attack days too."},
+{id:"ricemilk",name:"Riso al latte (cinnamon rice pudding)",meal:"Breakfast",time:"30 min",serves:3,ic:"bowl",bg:"#fff4c2",ni:1,fl:1,
+ing:["100 g short-grain rice", "700 ml low-fat milk", "1 tbsp honey", "Cinnamon, lemon peel", "Berries to serve"],
+steps:["Simmer rice, milk and lemon peel on low, stirring often, 25 min until creamy.", "Stir in honey and cinnamon.", "Serve warm or cold with berries."],
+why:"Comforting, easy on the stomach, and dairy is on your side."},
+{id:"frenchtoast",name:"Baked French toast with peaches",meal:"Breakfast",time:"25 min",serves:2,ic:"egg",bg:"#ffe3bf",ni:1,
+ing:["4 slices white bread", "2 eggs", "150 ml low-fat milk", "Cinnamon", "2 peaches, sliced", "100 g yogurt"],
+steps:["Heat oven to 190 °C / 375 °F.", "Dip bread in eggs, milk and cinnamon; lay on a lined tray with the peaches.", "Bake 15 min, serve with yogurt."],
+why:"Eggs and dairy with fruit, baked instead of fried."},
+{id:"orzosalad",name:"Lemon orzo salad with feta & cucumber",meal:"Lunch",time:"20 min",serves:3,ic:"salad",bg:"#e3f3d6",ni:1,
+ing:["200 g orzo", "1 cucumber, diced", "200 g cherry tomatoes", "100 g feta", "Lemon, olive oil, mint"],
+steps:["Cook orzo, rinse cold.", "Toss with cucumber, tomatoes, crumbled feta, lemon juice, oil and mint."],
+why:"Pasta salad with vegetables and cheese, packs well for work."},
+{id:"panzanella",name:"Panzanella (Tuscan bread salad)",meal:"Lunch",time:"15 min",serves:2,ic:"salad",bg:"#ffe0e0",ni:1,
+ing:["150 g stale white bread", "4 ripe tomatoes", "1 cucumber", "1/2 red onion", "Basil, olive oil, a splash of vinegar"],
+steps:["Tear bread, sprinkle with a little water.", "Chop tomatoes, cucumber and onion; toss with bread, basil, oil and vinegar.", "Rest 10 min so the bread soaks up the juices."],
+why:"Low purine, meat-free and very Italian."},
+{id:"piadina",name:"Piadina with mozzarella, tomato & rocket",meal:"Lunch",time:"10 min",serves:2,ic:"salad",bg:"#ffe1d6",ni:1,
+ing:["2 piadine (or flour tortillas)", "125 g mozzarella", "1 tomato, sliced", "Handful of rocket", "Olive oil"],
+steps:["Warm piadine in a dry pan.", "Fill with mozzarella, tomato and rocket, fold and press 1 min."],
+why:"Quick lunch with cheese protein instead of salumi."},
+{id:"chickensalad",name:"Chicken, apple & yogurt salad",meal:"Lunch",time:"15 min",serves:2,ic:"salad",bg:"#e3f3d6",ni:1,
+ing:["200 g cooked chicken breast, diced", "1 apple, diced", "1 celery stick, sliced", "100 g low-fat yogurt", "Lemon, chives, salt", "Lettuce leaves"],
+steps:["Mix yogurt, lemon, chives and salt.", "Toss with chicken, apple and celery.", "Serve on lettuce or in a white roll."],
+why:"Small portion of lean chicken with a yogurt dressing instead of mayo."},
+{id:"riceomelette",name:"Rice & zucchini frittata",meal:"Lunch",time:"25 min",serves:3,ic:"egg",bg:"#fff1b8",ni:1,
+ing:["200 g cooked white rice", "5 eggs", "2 zucchini, grated", "40 g parmigiano", "Basil, oil, salt"],
+steps:["Cook zucchini in oil 5 min.", "Mix with rice, eggs, parmigiano and basil.", "Cook on low 8 min, flip and cook 4 min more."],
+why:"A great way to use leftover rice; eggs for protein."},
+{id:"potatopie",name:"Gattò di patate (light potato bake)",meal:"Lunch",time:"50 min",serves:4,ic:"pot",bg:"#fff1b8",ni:1,
+ing:["1 kg potatoes", "2 eggs", "60 g parmigiano", "150 g mozzarella", "200 ml low-fat milk", "Breadcrumbs, nutmeg, salt"],
+steps:["Boil and mash potatoes with milk, eggs, parmigiano and nutmeg.", "Spread half in a dish, add mozzarella, cover with the rest, top with breadcrumbs.", "Bake at 200 °C / 400 °F for 25 min."],
+why:"The Neapolitan classic without salami or ham."},
+{id:"eggplantrolls",name:"Eggplant rolls with ricotta",meal:"Lunch",time:"40 min",serves:3,ic:"pot",bg:"#eadcf5",ni:1,
+ing:["2 eggplants, sliced lengthwise", "250 g light ricotta", "30 g parmigiano", "400 ml passata (glass jar)", "Basil, olive oil"],
+steps:["Brush eggplant with oil and grill or bake 15 min until soft.", "Roll each slice around a spoon of ricotta mixed with parmigiano and basil.", "Set in passata, bake at 190 °C / 375 °F for 15 min."],
+why:"Like parmigiana, lighter, and meat-free."},
+{id:"tomatorice",name:"Tomatoes stuffed with rice (pomodori al riso)",meal:"Lunch",time:"60 min",serves:4,ic:"pot",bg:"#ffd9d9",ni:1,
+ing:["6 large tomatoes", "150 g white rice", "3 potatoes, in wedges", "Basil, garlic, oregano", "3 tbsp olive oil"],
+steps:["Cut tops off tomatoes, scoop the pulp and blend it with garlic, basil and oil.", "Mix raw rice with the pulp, fill the tomatoes, put tops back.", "Surround with potatoes, bake at 180 °C / 350 °F for 50 min."],
+why:"Roman classic: rice, tomatoes and potatoes, all low purine."},
+{id:"couscous",name:"Couscous with roasted vegetables & feta",meal:"Lunch",time:"30 min",serves:3,ic:"salad",bg:"#ffe3bf",ni:1,
+ing:["200 g couscous", "1 zucchini, 1 red pepper, 1 onion, chopped", "80 g feta", "Lemon, mint, olive oil"],
+steps:["Roast the vegetables with oil at 210 °C / 410 °F for 20 min.", "Pour 250 ml boiling water over the couscous, cover 5 min, fluff.", "Mix with vegetables, feta, lemon and mint."],
+why:"Quick, colourful and meat-free."},
+{id:"turkeywrap",name:"Turkey, lettuce & cottage cheese wrap",meal:"Lunch",time:"10 min",serves:2,ic:"salad",bg:"#d9ecff",ni:1,
+ing:["2 flour tortillas", "120 g sliced roast turkey breast", "100 g low-fat cottage cheese", "Lettuce, tomato, cucumber"],
+steps:["Spread cottage cheese on tortillas.", "Add turkey and vegetables, roll and cut."],
+why:"A small portion of lean turkey with dairy protein."},
+{id:"caesar",name:"Light chicken Caesar (no anchovies)",meal:"Lunch",time:"20 min",serves:2,ic:"salad",bg:"#e3f3d6",ni:1,
+ing:["200 g chicken breast", "1 romaine lettuce", "2 slices white bread, cubed", "100 g low-fat yogurt", "30 g parmigiano", "Lemon, 1 tsp Dijon mustard, garlic"],
+steps:["Pan-cook the chicken 6 min a side, slice. Toast the bread cubes in a dry pan.", "Mix yogurt, parmigiano, lemon, mustard and garlic.", "Toss lettuce with dressing, top with chicken and croutons."],
+why:"Classic Caesar dressing has anchovies; this yogurt version doesn't."},
+{id:"caponata",name:"Caponata with soft polenta",meal:"Lunch",time:"45 min",serves:4,ic:"pot",bg:"#eadcf5",ni:1,
+ing:["2 eggplants, cubed", "1 red pepper, 2 celery sticks, 1 onion", "300 ml passata (glass jar)", "1 tbsp capers, a few olives", "1 tbsp vinegar, 1 tsp sugar", "200 g polenta"],
+steps:["Fry eggplant in a little oil until golden.", "Soften onion, celery and pepper; add passata, capers, olives, vinegar and sugar; simmer 15 min with the eggplant.", "Serve warm or room temperature on soft polenta."],
+why:"Sicilian sweet-and-sour vegetables: no meat, all flavour."},
+{id:"aglioolio",name:"Spaghetti aglio, olio & zucchini",meal:"Dinner",time:"15 min",serves:2,ic:"pasta",bg:"#e3f3d6",ni:1,
+ing:["180 g spaghetti", "2 zucchini, cut in thin strips", "2 garlic cloves", "3 tbsp olive oil", "Chili, parsley, parmigiano"],
+steps:["Boil the spaghetti.", "Warm garlic and chili in oil, add zucchini 4 min.", "Toss with pasta, a splash of pasta water and parsley."],
+why:"Fast, light and low purine."},
+{id:"pastaforno2",name:"Pasta alla Norma",meal:"Dinner",time:"30 min",serves:3,ic:"pasta",bg:"#eadcf5",ni:1,
+ing:["270 g short pasta", "1 large eggplant, cubed", "500 ml passata (glass jar)", "Garlic, basil", "60 g ricotta salata or parmigiano"],
+steps:["Roast eggplant cubes with oil at 210 °C / 410 °F for 20 min.", "Simmer passata with garlic 10 min, add the eggplant.", "Toss with pasta, basil and grated cheese."],
+why:"Sicilian classic, meat-free."},
+{id:"pestozucchine",name:"Pasta with zucchini pesto",meal:"Dinner",time:"20 min",serves:2,ic:"pasta",bg:"#dff0d0",ni:1,
+ing:["180 g short pasta", "2 zucchini", "Big handful of basil", "30 g parmigiano", "1 garlic clove", "3 tbsp olive oil"],
+steps:["Cook pasta; add the zucchini in chunks for the last 3 min.", "Blend half the zucchini with basil, parmigiano, garlic, oil and a little pasta water.", "Toss everything together."],
+why:"Pesto without pine nuts: low purine and low nickel."},
+{id:"lemonpasta",name:"Pasta al limone",meal:"Dinner",time:"15 min",serves:2,ic:"pasta",bg:"#fff4c2",ni:1,
+ing:["180 g spaghetti", "1 lemon (zest and juice)", "40 g parmigiano", "1 tbsp butter", "Black pepper, parsley"],
+steps:["Boil spaghetti.", "Melt butter with lemon zest, add a ladle of pasta water.", "Toss pasta with it, add lemon juice, parmigiano and pepper."],
+why:"Simple, bright and low purine."},
+{id:"chickenpiz",name:"Chicken pizzaiola",meal:"Dinner",time:"30 min",serves:3,ic:"pot",bg:"#ffe1d6",ni:1,
+ing:["360 g chicken breast, thin slices", "400 ml passata (glass jar)", "Garlic, oregano, basil", "125 g mozzarella", "Potatoes or rice to serve"],
+steps:["Brown chicken in oil 2 min a side.", "Add passata, garlic and oregano, simmer 15 min.", "Top with mozzarella, cover until melted. Serve with potatoes or rice."],
+why:"One modest chicken portion in a tomato sauce."},
+{id:"turkeyroll",name:"Turkey involtini with zucchini",meal:"Dinner",time:"35 min",serves:3,ic:"pot",bg:"#fff1b8",ni:1,
+ing:["300 g turkey breast cutlets, thin", "1 zucchini, thin strips", "60 g mozzarella", "Sage, lemon", "Olive oil", "Mashed potatoes to serve"],
+steps:["Lay zucchini and a little mozzarella on each cutlet, roll and close with a toothpick.", "Brown in oil, add a splash of water and lemon, cover 12 min.", "Serve with mashed potatoes."],
+why:"Turkey stretched with vegetables, about 100 g each."},
+{id:"codpotato",name:"Cod & potato bake (merluzzo al forno)",meal:"Dinner",time:"40 min",serves:2,ic:"fish",bg:"#d9ecff",ni:1,
+ing:["2 cod fillets (120 g each)", "400 g potatoes, thin slices", "200 g cherry tomatoes", "Parsley, garlic, lemon", "Olive oil, breadcrumbs"],
+steps:["Toss potatoes with oil and salt, bake at 200 °C / 400 °F for 20 min.", "Lay cod on top with tomatoes, garlic, parsley and a few breadcrumbs.", "Bake 15 min more, finish with lemon."],
+why:"Cod is one of the lower-purine fish; one portion each."},
+{id:"tilapia",name:"Tilapia in crazy water (acqua pazza)",meal:"Dinner",time:"20 min",serves:2,ic:"fish",bg:"#d9ecff",ni:1,
+ing:["2 tilapia or sole fillets (120 g each)", "250 g cherry tomatoes", "2 garlic cloves", "Parsley, chili", "200 ml water", "White rice to serve"],
+steps:["Soften garlic in oil, add tomatoes and water, simmer 5 min.", "Lay fish in the sauce, cover and cook 8 min.", "Finish with parsley; serve with rice."],
+why:"Light Neapolitan fish dish with a lower-purine white fish."},
+{id:"salmonrice",name:"Salmon & zucchini rice bowl",meal:"Dinner",time:"25 min",serves:2,ic:"fish",bg:"#ffe0cf",ni:1,
+ing:["2 salmon fillets (120 g each)", "150 g white rice", "1 zucchini, 1 carrot", "Lemon, ginger", "100 g low-fat yogurt"],
+steps:["Cook rice. Bake salmon at 200 °C / 400 °F for 12 min.", "Sauté zucchini and carrot with ginger 5 min.", "Serve in bowls with a lemon-yogurt sauce."],
+why:"Salmon once a week is fine; the rest of the bowl is low purine."},
+{id:"chickenrice",name:"One-pot lemon chicken & rice",meal:"Dinner",time:"40 min",serves:4,ic:"pot",bg:"#fff4c2",ni:1,
+ing:["400 g chicken breast, cubed", "250 g white rice", "1 onion, 2 carrots", "750 ml vegetable broth", "Lemon, parsley, oregano"],
+steps:["Brown chicken in oil, set aside.", "Soften onion and carrots, add rice, broth and oregano; simmer covered 15 min.", "Add chicken back for 5 min, finish with lemon and parsley."],
+why:"100 g chicken each, cooked in vegetable broth, not chicken stock."},
+{id:"gnocchizucca",name:"Gnocchi with squash & sage",meal:"Dinner",time:"30 min",serves:2,ic:"pasta",bg:"#ffe3bf",ni:1,
+ing:["500 g potato gnocchi", "300 g squash, small cubes", "1 tbsp butter", "Sage", "30 g parmigiano"],
+steps:["Cook squash in butter with sage 12 min until soft.", "Boil gnocchi, lift them into the pan.", "Add parmigiano and a splash of cooking water."],
+why:"Comforting, meat-free autumn dinner."},
+{id:"pizzamarg",name:"Homemade pizza margherita",meal:"Dinner",time:"2 h (mostly rising)",serves:2,ic:"pasta",bg:"#ffe1d6",ni:1,
+ing:["300 g flour", "180 ml warm water", "3 g dried yeast", "1 tsp salt", "200 ml passata (glass jar)", "200 g mozzarella", "Basil, olive oil"],
+steps:["Mix flour, water, yeast and salt; knead 8 min, rise 1½ h.", "Stretch into 2 pizzas, top with passata and mozzarella.", "Bake at the hottest oven setting 10–12 min; add basil and oil."],
+why:"Baking yeast used for dough is fine for gout; it's beer and yeast extract that are a problem. Skip anchovies and salami toppings."},
+{id:"zucchiniboats",name:"Zucchini boats with ricotta & tomato",meal:"Dinner",time:"35 min",serves:3,ic:"pot",bg:"#dff0d0",ni:1,
+ing:["4 zucchini, halved and scooped", "200 g light ricotta", "1 egg", "40 g parmigiano", "200 ml passata (glass jar)", "Basil"],
+steps:["Chop the scooped flesh, mix with ricotta, egg, parmigiano and basil.", "Fill the zucchini, spoon passata around them.", "Bake at 190 °C / 375 °F for 25 min."],
+why:"Vegetable main with dairy protein."},
+{id:"risottopomodoro",name:"Tomato & basil risotto",meal:"Dinner",time:"30 min",serves:3,ic:"bowl",bg:"#ffe1d6",ni:1,
+ing:["250 g arborio rice", "400 ml passata (glass jar)", "800 ml hot vegetable broth", "1 onion", "40 g parmigiano", "Basil, olive oil"],
+steps:["Soften onion in oil, toast rice 1 min.", "Add passata, then broth a ladle at a time, 18 min.", "Finish with parmigiano and basil."],
+why:"Vegetable broth instead of meat stock."},
+{id:"pollofinocchi",name:"Chicken with fennel & orange",meal:"Dinner",time:"40 min",serves:3,ic:"pot",bg:"#ffe3bf",ni:1,
+ing:["360 g chicken breast", "2 fennel bulbs, sliced", "1 orange", "Rosemary, olive oil", "Potatoes or rice to serve"],
+steps:["Roast fennel with oil at 200 °C / 400 °F for 15 min.", "Add chicken, orange slices and rosemary; roast 20 min.", "Squeeze over the orange juice and serve."],
+why:"One chicken portion each with vitamin C from the orange."},
+{id:"polentapizz",name:"Polenta with mushrooms & cheese",meal:"Dinner",time:"30 min",serves:3,ic:"bowl",bg:"#efe2d2",ni:1,
+ing:["200 g polenta", "300 g mushrooms, sliced", "1 garlic clove", "60 g parmigiano or fontina", "Thyme, olive oil"],
+steps:["Cook polenta as the packet says, stir in half the cheese.", "Sauté mushrooms with garlic and thyme until golden.", "Spoon over polenta, top with remaining cheese."],
+why:"Mushrooms are vegetable purines, which aren't linked to attacks."},
+{id:"stelline",name:"Stelline in tomato broth",meal:"Soup",time:"15 min",serves:2,ic:"bowl",bg:"#ffe1d6",ni:1,fl:1,
+ing:["800 ml vegetable broth", "200 ml passata (glass jar)", "80 g stelline pasta", "Parmigiano, basil"],
+steps:["Bring broth and passata to a boil.", "Cook the stelline 5–6 min.", "Finish with parmigiano and basil."],
+why:"A light, quick bowl that counts toward your fluids."},
+{id:"patatesoup",name:"Potato & rosemary soup",meal:"Soup",time:"30 min",serves:3,ic:"bowl",bg:"#fff1b8",ni:1,fl:1,
+ing:["4 potatoes, cubed", "1 onion", "1 L vegetable broth", "Rosemary", "100 ml low-fat milk", "Olive oil"],
+steps:["Soften onion in oil, add potatoes, rosemary and broth.", "Simmer 20 min, blend half and stir back.", "Add milk, warm through."],
+why:"Simple, gentle and very low purine."},
+{id:"zuppariso",name:"Rice & egg lemon soup (avgolemono style)",meal:"Soup",time:"25 min",serves:3,ic:"bowl",bg:"#fff4c2",ni:1,fl:1,
+ing:["1.2 L vegetable broth", "100 g white rice", "2 eggs", "Juice of 1 lemon", "Dill or parsley"],
+steps:["Cook rice in broth 15 min.", "Whisk eggs with lemon, slowly add a ladle of hot broth while whisking.", "Pour back into the pot off the heat, stir until silky."],
+why:"Egg protein in a comforting lemony broth."},
+{id:"carotacoriandolo",name:"Carrot & orange soup",meal:"Soup",time:"30 min",serves:4,ic:"bowl",bg:"#ffe3bf",ni:1,fl:1,
+ing:["800 g carrots", "1 onion, 1 potato", "1 L vegetable broth", "Juice of 1 orange", "Yogurt to serve"],
+steps:["Soften onion, add carrots, potato and broth; simmer 20 min.", "Blend with orange juice.", "Serve with a swirl of yogurt."],
+why:"Vitamin C, fluids and dairy in one bowl."},
+{id:"zucchinibasil",name:"Zucchini & basil soup with stracciatella",meal:"Soup",time:"20 min",serves:2,ic:"bowl",bg:"#dff0d0",ni:1,fl:1,
+ing:["3 zucchini", "1 potato", "700 ml vegetable broth", "Basil", "1 egg", "20 g parmigiano"],
+steps:["Simmer zucchini and potato in broth 12 min, blend with basil.", "Beat egg with parmigiano, stir into the hot soup."],
+why:"Smooth, green and gentle, with a little egg protein."},
+{id:"squashginger",name:"Squash & ginger soup",meal:"Soup",time:"35 min",serves:4,ic:"bowl",bg:"#ffe3bf",ni:1,fl:1,
+ing:["800 g butternut squash", "1 onion", "1 thumb fresh ginger", "1 L vegetable broth", "100 ml low-fat milk"],
+steps:["Soften onion and ginger, add squash and broth.", "Simmer 25 min, blend with milk."],
+why:"Warming and low purine."},
+{id:"pastinaegg",name:"Pastina with egg & parmigiano (pastina all'uovo)",meal:"Soup",time:"10 min",serves:1,ic:"bowl",bg:"#fff1b8",ni:1,fl:1,
+ing:["60 g pastina", "400 ml vegetable broth", "1 egg", "20 g parmigiano", "Butter, a few drops of lemon"],
+steps:["Cook pastina in the broth until most liquid is absorbed.", "Off the heat stir in the beaten egg, parmigiano and a little butter."],
+why:"The Italian 'get better' dish: soft, warm and quick."},
+{id:"tomatobread",name:"Cream of tomato soup with croutons",meal:"Soup",time:"25 min",serves:3,ic:"bowl",bg:"#ffd9d9",ni:1,fl:1,
+ing:["700 g ripe tomatoes or passata (glass jar)", "1 onion, 1 carrot", "500 ml vegetable broth", "100 ml low-fat milk", "2 slices white bread, cubed", "Basil"],
+steps:["Soften onion and carrot, add tomatoes and broth; simmer 15 min.", "Blend with milk and basil.", "Serve with toasted bread cubes."],
+why:"Comfort food with no cream and no meat."},
+{id:"yogurtbark",name:"Frozen yogurt bark with cherries",meal:"Snack",time:"10 min + freezing",serves:4,ic:"glass",bg:"#ffd0db",ni:1,fl:1,
+ing:["500 g low-fat Greek yogurt", "1 tbsp honey", "150 g cherries, halved", "100 g blueberries"],
+steps:["Mix yogurt and honey, spread 1 cm thick on a lined tray.", "Scatter fruit on top, freeze 3 hours, break into pieces."],
+why:"A cold sweet treat made of dairy and cherries."},
+{id:"ricottacream",name:"Whipped ricotta with berries",meal:"Snack",time:"5 min",serves:2,ic:"bowl",bg:"#e4e3ff",ni:1,
+ing:["200 g light ricotta", "1 tsp honey", "Lemon zest", "100 g berries"],
+steps:["Whip ricotta with honey and lemon zest.", "Top with berries."],
+why:"High protein, low purine dessert."},
+{id:"cucumberbites",name:"Cucumber & cottage cheese bites",meal:"Snack",time:"5 min",serves:2,ic:"salad",bg:"#e3f3d6",ni:1,fl:1,
+ing:["1 cucumber, thick slices", "150 g cottage cheese", "Dill, black pepper"],
+steps:["Top each slice with cottage cheese, dill and pepper."],
+why:"Mostly water and dairy: a great snack on attack days."},
+{id:"applechips",name:"Baked cinnamon apple chips",meal:"Snack",time:"1 h",serves:2,ic:"bowl",bg:"#ffd9d9",ni:1,
+ing:["2 apples, very thin slices", "Cinnamon"],
+steps:["Lay slices on a lined tray, dust with cinnamon.", "Bake at 110 °C / 225 °F for 1 h, turning once."],
+why:"A crunchy swap for chips, with no added sugar."},
+{id:"cheeseplate",name:"Mozzarella, tomato & melon skewers",meal:"Snack",time:"10 min",serves:2,ic:"salad",bg:"#ffe0e0",ni:1,
+ing:["125 g mini mozzarella", "200 g cherry tomatoes", "150 g melon, cubed", "Basil"],
+steps:["Thread mozzarella, tomato, melon and basil on skewers."],
+why:"Party snack with no cured meats."},
+{id:"cherryjelly",name:"Cherry & yogurt panna cotta",meal:"Snack",time:"15 min + 4 h",serves:4,ic:"glass",bg:"#ffd0db",ni:1,
+ing:["500 g low-fat yogurt", "200 ml low-fat milk", "2 tbsp honey", "2 sheets gelatin (or 1 tsp agar)", "200 g cherries"],
+steps:["Soak gelatin. Warm milk with honey, dissolve gelatin, stir into the yogurt.", "Pour into glasses, chill 4 h.", "Top with cherries cooked 5 min into a quick sauce."],
+why:"A light Italian dessert built on dairy and cherries."},
+{id:"cherrysmooth2",name:"Cherry & banana milk shake",meal:"Drink",time:"5 min",serves:1,ic:"glass",bg:"#ffd0db",ni:1,fl:1,
+ing:["100 g frozen cherries", "1/2 banana", "200 ml low-fat milk"],
+steps:["Blend until smooth."],
+why:"Cherries and milk, and it counts toward your fluids."},
+{id:"gingerlemon",name:"Warm ginger & lemon water",meal:"Drink",time:"5 min",serves:1,ic:"glass",bg:"#fff4c2",ni:1,fl:1,
+ing:["300 ml hot water", "1 thumb fresh ginger, sliced", "1/2 lemon", "1 tsp honey (optional)"],
+steps:["Steep ginger in hot water 5 min, add lemon and honey."],
+why:"An easy way to drink more water when it's cold out."},
+{id:"watermelon",name:"Watermelon & mint cooler",meal:"Drink",time:"5 min",serves:2,ic:"glass",bg:"#ffd9d9",ni:1,fl:1,
+ing:["400 g watermelon", "Juice of 1 lime", "Mint", "Ice and sparkling water"],
+steps:["Blend watermelon with lime, strain.", "Pour over ice, top with sparkling water and mint."],
+why:"Fruit and water instead of soda."},
+{id:"lenticchie",name:"Lentil & tomato stew with polenta",meal:"Dinner",time:"40 min",serves:3,ic:"pot",bg:"#f1dcc4",
+ing:["200 g brown lentils","1 onion, 1 carrot, 1 celery stick","1 can tomatoes","800 ml vegetable broth","Bay leaf, olive oil","Instant polenta"],
+steps:["Soften the vegetables in olive oil.","Add lentils, tomatoes, broth and bay leaf; simmer 30 min.","Serve over soft polenta."],
+why:"Hearty, meat-free protein. Plant purines don't raise gout risk like meat."},
+];
+
+const TIPS=[
+"Drink a glass of water when you wake up and one with every meal. It adds up fast.",
+"During an attack: rest the joint, raise it, ice it 20 minutes at a time, and drink extra water.",
+"Beer is one of the biggest triggers, even alcohol-free beer. Pick sparkling water with lemon.",
+"Cherries and low-fat yogurt are two of the best-studied gout-friendly foods.",
+"Watch for hidden anchovies: some pasta sauces, Caesar dressing, pizza and Worcestershire sauce.",
+"Keep taking your daily uric-acid medicine during an attack unless your doctor tells you otherwise.",
+"Long shifts on your feet? Keep a bottle with you and refill it at every break.",
+"Crash diets and skipping meals can trigger attacks. Lose weight slowly and steadily.",
+"Use vegetable broth instead of meat broth or stock cubes.",
+"Coffee is fine, and may even help.",
+"Write down what you ate and drank the day before an attack. Patterns show up over time.",
+"Meat: one palm-size portion a day at most. Fill the rest of the plate with pasta, rice and vegetables.",
+];
+
+const JOINTS=["Big toe","Foot","Ankle","Knee","Heel","Wrist","Hand / finger","Elbow","Other"];
+const TRIGGERS=["Beer","Wine / spirits","Red meat","Seafood","Organ meats","Sugary drinks","Not enough water","Missed medicine","Long day on my feet","Bump / injury","Stress","Sick / fever","Skipped meals","Big meal / party","Cold weather","Don't know"];
+const MEDKINDS={daily:{t:"Daily",c:"#1569d6"},attack:{t:"For attacks",c:"#b8123a"},pain:{t:"Pain relief",c:"#c27c00"},other:{t:"Other",c:"#6b5a62"}};
+const MEDNAMES=["Allopurinol","Colchicine","Naproxen","Ibuprofen","Prednisone","Febuxostat","Indomethacin"];
+
+const ICONS={
+pasta:'<svg viewBox="0 0 48 48"><ellipse cx="24" cy="32" rx="18" ry="8" fill="#fff"/><path d="M8 30c4-10 28-10 32 0" fill="#f4c25b"/><path d="M12 28c3-4 7 2 10-2s7 2 10-2 5 2 6 2" stroke="#e0a028" stroke-width="2" fill="none"/><circle cx="20" cy="25" r="3" fill="#d63a2f"/><circle cx="28" cy="24" r="2.5" fill="#d63a2f"/><path d="M30 20l4-4" stroke="#2f9d55" stroke-width="3" stroke-linecap="round"/></svg>',
+bowl:'<svg viewBox="0 0 48 48"><path d="M6 24h36a18 14 0 0 1-36 0z" fill="#fff"/><ellipse cx="24" cy="24" rx="18" ry="5" fill="#e8a54a"/><circle cx="18" cy="23" r="2.5" fill="#f3d48a"/><circle cx="27" cy="24" r="2.5" fill="#f3d48a"/><circle cx="23" cy="22" r="2" fill="#5aa457"/></svg>',
+pot:'<svg viewBox="0 0 48 48"><rect x="8" y="20" width="32" height="18" rx="6" fill="#444"/><rect x="4" y="22" width="6" height="4" rx="2" fill="#444"/><rect x="38" y="22" width="6" height="4" rx="2" fill="#444"/><ellipse cx="24" cy="20" rx="16" ry="4" fill="#c8392b"/><circle cx="18" cy="19" r="2" fill="#f5d37a"/><circle cx="29" cy="20" r="2" fill="#4c9a4c"/></svg>',
+egg:'<svg viewBox="0 0 48 48"><circle cx="24" cy="26" r="17" fill="#555"/><circle cx="24" cy="26" r="14" fill="#f7cf4d"/><circle cx="19" cy="23" r="2" fill="#e7a83a"/><circle cx="28" cy="29" r="2.5" fill="#e7a83a"/><path d="M24 9v-5" stroke="#555" stroke-width="4" stroke-linecap="round"/></svg>',
+fish:'<svg viewBox="0 0 48 48"><path d="M6 24c8-12 26-12 32 0-6 12-24 12-32 0z" fill="#f2f2f2" stroke="#9cb7d4" stroke-width="2"/><path d="M38 24l8-7v14z" fill="#9cb7d4"/><circle cx="14" cy="22" r="2" fill="#333"/><circle cx="26" cy="30" r="3" fill="#e2453b"/><circle cx="20" cy="31" r="2.5" fill="#e2453b"/></svg>',
+salad:'<svg viewBox="0 0 48 48"><ellipse cx="24" cy="30" rx="19" ry="9" fill="#fff"/><circle cx="16" cy="27" r="6" fill="#e2453b"/><circle cx="32" cy="27" r="6" fill="#e2453b"/><circle cx="24" cy="29" r="6" fill="#fffaf0" stroke="#eee"/><path d="M20 20c2-4 6-4 8 0" fill="#3f9a4a"/></svg>',
+glass:'<svg viewBox="0 0 48 48"><path d="M12 8h24l-3 34H15z" fill="#fff" stroke="#9cb7d4" stroke-width="2"/><path d="M14 20h20l-2 21H16z" fill="#c8173f" opacity=".85"/><circle cx="30" cy="10" r="5" fill="#b8123a"/><path d="M30 5c2-3 5-3 7-2" stroke="#2f9d55" stroke-width="2" fill="none"/></svg>',
+};
+
+/* ============ STATE & SYNC ============ */
+const COLS=["water","doses","attacks","meds","favs","cfg","myrec"];
+const empty=()=>Object.fromEntries(COLS.map(c=>[c,{}]));
+let session=LS.get("mg.session",null), S=null, pushT=null, syncing=false, dirty=false;
+
+function setSync(t,c){const e=$("#sync");e.textContent=t;e.className="pill "+(c||"")}
+function list(c){return Object.values(S[c]||{}).filter(x=>!x.x)}
+function put(c,item){item.u=Date.now();S[c][item.id]=item;changed()}
+function del(c,id){S[c][id]={id,x:1,u:Date.now()};changed()}
+function cfg(){return Object.assign({goal:10,ml:250,name:""},(S.cfg.main&&!S.cfg.main.x)?S.cfg.main:{})}
+function saveLocal(){if(session)LS.set("mg.data."+session.uid,S)}
+function changed(){saveLocal();dirty=true;LS.set("mg.dirty."+session.uid,true);setSync("Saving…");clearTimeout(pushT);pushT=setTimeout(push,1200);render()}
+function merge(a,b){const o=empty();for(const c of COLS){const A=(a&&a[c])||{},B=(b&&b[c])||{};for(const id of new Set([...Object.keys(A),...Object.keys(B)])){const x=A[id],y=B[id];o[c][id]=!x?y:!y?x:((y.u||0)>(x.u||0)?y:x)}}return o}
+
+const ERRS={EMAIL_EXISTS:"That email already has an account. Tap Sign in.",INVALID_LOGIN_CREDENTIALS:"Wrong email or password.",EMAIL_NOT_FOUND:"No account with that email.",INVALID_PASSWORD:"Wrong password.",INVALID_EMAIL:"That email doesn't look right.",TOO_MANY_ATTEMPTS_TRY_LATER:"Too many tries. Wait a few minutes.",USER_DISABLED:"This account is disabled.",MISSING_PASSWORD:"Enter a password."};
+const niceErr=m=>{m=String(m||"");for(const k in ERRS)if(m.startsWith(k))return ERRS[k];if(m.startsWith("WEAK_PASSWORD"))return "Password needs at least 6 characters.";return m||"Something went wrong."};
+async function authCall(ep,body){const r=await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:${ep}?key=${FB.key}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(niceErr(j.error&&j.error.message));return j}
+async function idToken(){
+  if(session.exp>Date.now()+60000)return session.idToken;
+  const r=await fetch(`https://securetoken.googleapis.com/v1/token?key=${FB.key}`,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(session.refreshToken)});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const m=(j.error&&j.error.message)||"";if(/TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_NOT_FOUND|USER_DISABLED/.test(m)){signOut("Please sign in again.");}throw new Error(m||"Sign-in expired")}
+  session.idToken=j.id_token;session.refreshToken=j.refresh_token;session.exp=Date.now()+(+j.expires_in||3600)*1000;LS.set("mg.session",session);return session.idToken;
+}
+const docUrl=()=>`https://firestore.googleapis.com/v1/projects/${FB.project}/databases/(default)/documents/users/${session.uid}/${APPDOC}/data`;
+async function pull(){
+  const r=await fetch(docUrl(),{headers:{Authorization:"Bearer "+await idToken()}});
+  if(r.status===404)return null;
+  if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error((j.error&&j.error.message)||"HTTP "+r.status)}
+  const j=await r.json();try{return JSON.parse(j.fields.json.stringValue)}catch(e){return null}
+}
+async function push(){
+  if(!session||syncing)return;syncing=true;setSync("Syncing…");
+  try{
+    const remote=await pull();S=merge(S,remote);
+    const body={fields:{json:{stringValue:JSON.stringify(S)},updatedAt:{integerValue:String(Date.now())}}};
+    const r=await fetch(docUrl(),{method:"PATCH",headers:{"Content-Type":"application/json",Authorization:"Bearer "+await idToken()},body:JSON.stringify(body)});
+    if(!r.ok){const j=await r.json().catch(()=>({}));throw new Error((j.error&&j.error.message)||"HTTP "+r.status)}
+    dirty=false;LS.set("mg.dirty."+session.uid,false);saveLocal();setSync("Synced ✓","ok");render();
+  }catch(e){if(session)setSync(/fetch|network|load failed/i.test(e.message)?"Offline – saved here":"Not synced","err");console.warn(e)}
+  finally{syncing=false}
+}
+async function refresh(){
+  if(!session||syncing)return;
+  if(dirty){push();return}
+  try{const remote=await pull();if(remote){const m=merge(S,remote);if(JSON.stringify(m)!==JSON.stringify(S)){S=m;saveLocal();render()}}setSync("Synced ✓","ok")}
+  catch(e){setSync(/fetch|network|load failed/i.test(e.message)?"Offline – saved here":"Not synced","err")}
+}
+async function startSession(s){
+  session=s;LS.set("mg.session",s);
+  S=merge(empty(),LS.get("mg.data."+s.uid,null));dirty=LS.get("mg.dirty."+s.uid,false);
+  $("#login").classList.add("hide");$("#app").classList.remove("hide");
+  route();setSync("Syncing…");
+  try{const remote=await pull();S=merge(S,remote);saveLocal();render();if(dirty||!remote)push();else setSync("Synced ✓","ok")}
+  catch(e){setSync(/fetch|network|load failed/i.test(e.message)?"Offline – saved here":"Not synced","err");console.warn(e)}
+}
+function signOut(msg){
+  if(session){LS.del("mg.data."+session.uid);LS.del("mg.dirty."+session.uid)}
+  session=null;S=null;LS.del("mg.session");closeSheet();
+  $("#app").classList.add("hide");$("#view").innerHTML="";$("#login").classList.remove("hide");
+  $("#lsub").textContent=msg||"Sign in to see your water, pills and attacks.";
+}
+
+/* ---- login form ---- */
+const lerr=m=>$("#lerr").textContent=m||"";
+function busy(b){for(const id of["#lin","#lup","#lforgot"])$(id).disabled=b}
+async function doAuth(ep){
+  const email=$("#lemail").value.trim(),password=$("#lpass").value;
+  if(!email||!password){lerr("Enter your email and password.");return}
+  busy(true);lerr("");
+  try{const j=await authCall(ep,{email,password,returnSecureToken:true});
+    await startSession({uid:j.localId,email:j.email,idToken:j.idToken,refreshToken:j.refreshToken,exp:Date.now()+(+j.expiresIn||3600)*1000});
+    $("#lpass").value="";
+    if(ep==="signUp")toast("Account created");
+  }catch(e){lerr(e.message)}finally{busy(false)}
+}
+$("#lform").addEventListener("submit",e=>{e.preventDefault();doAuth("signInWithPassword")});
+$("#lup").addEventListener("click",()=>doAuth("signUp"));
+$("#lforgot").addEventListener("click",async()=>{
+  const email=$("#lemail").value.trim();if(!email){lerr("Type your email first, then tap Forgot password.");return}
+  busy(true);try{await authCall("sendOobCode",{requestType:"PASSWORD_RESET",email});lerr("");toast("Reset email sent to "+email)}catch(e){lerr(e.message)}finally{busy(false)}
+});
+
+/* ============ NAV ============ */
+const TABS=[
+["today","Today",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3c-2 4-6 8-6 12a6 6 0 0 0 12 0c0-4-4-8-6-12z"/></svg>'],
+["food","Foods",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="8" cy="16" r="4"/><circle cx="17" cy="17" r="4"/><path d="M8 12c1-4 4-7 7-8M17 13c-1-4-1-6-2-9"/></svg>'],
+["recipes","Recipes",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 12h18a9 7 0 0 1-18 0z"/><path d="M8 8c0-2 2-2 2-4M13 8c0-2 2-2 2-4"/></svg>'],
+["fridge","Svuota Frigo",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M5 10h14M9 5v2M9 13v4"/></svg>'],
+["attacks","Attacks",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>'],
+["pills","Pills",'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-35 12 12)"/><path d="M9.5 8.5l5 7"/></svg>'],
+];
+let tab="today";
+$("#nav").innerHTML=TABS.map(([id,t,ic])=>`<button data-tab="${id}">${ic}${t}</button>`).join("");
+$("#nav").addEventListener("click",e=>{const b=e.target.closest("button");if(b){location.hash=b.dataset.tab;}});
+function route(){const h=location.hash.slice(1);tab=TABS.some(t=>t[0]===h)?h:"today";render();window.scrollTo(0,0)}
+window.addEventListener("hashchange",()=>{if(S)route()});
+$("#gear").addEventListener("click",()=>openSettings());
+
+/* ============ HELPERS ============ */
+function activeAttack(){return list("attacks").filter(a=>!a.end).sort((a,b)=>b.start-a.start)[0]}
+function attackPainMax(a){return Math.max(a.pain||0,...(a.checks||[]).map(c=>c.p||0))}
+function attackLast(a){const c=(a.checks||[]).slice().sort((x,y)=>x.t-y.t);return c.length?c[c.length-1].p:a.pain}
+function attackDays(a){return dayDiff(a.start,a.end||Date.now())+1}
+function waterOn(d){const w=S.water[d];return w&&!w.x?w.n:0}
+function setWater(n){n=Math.max(0,Math.min(40,n));const d=today();put("water",{id:d,n})}
+function dosesOn(d){return list("doses").filter(x=>ymd(x.t)===d).sort((a,b)=>a.t-b.t)}
+
+/* ============ RENDER ============ */
+let foodQ="",foodTier="all",recMeal="All",recQ="",lastTab=null;
+let recServ=LS.get("mg.serv",{});
+const srvOf=x=>recServ[x.id]||x.serves;
+const FRAC=[[0,""],[.25,"¼"],[.5,"½"],[.75,"¾"]];
+function fmtQty(v,unit){
+  if(/^(g|ml)$/.test(unit)){const r=v<100?5:10;return String(Math.max(r,Math.round(v/r)*r))}
+  if(/^(l|kg)$/.test(unit))return String(Math.max(.05,Math.round(v*20)/20)).replace(/\.?0+$/,"");
+  const step=/^(tsp|tbsp)$/.test(unit)?.25:(v<1?.25:.5);v=Math.max(step,Math.round(v/step)*step);
+  const w=Math.floor(v+1e-9),f=v-w,fr=FRAC.find(a=>Math.abs(a[0]-f)<.01);return (w?String(w):"")+(fr?fr[1]:"")||"0";
+}
+const PLUR={onion:"onions",carrot:"carrots",potato:"potatoes",can:"cans",lemon:"lemons",egg:"eggs",tomato:"tomatoes",pepper:"peppers","red pepper":"red peppers","bell pepper":"bell peppers",eggplant:"eggplants",cucumber:"cucumbers","fennel bulb":"fennel bulbs",apple:"apples",banana:"bananas",peach:"peaches",leek:"leeks","garlic clove":"garlic cloves","celery stick":"celery sticks",sprig:"sprigs",slice:"slices",fillet:"fillets",zucchini:"zucchini","thumb":"thumbs","bay leaf":"bay leaves"};
+const SING=Object.fromEntries(Object.entries(PLUR).map(([a,b])=>[b,a]));
+function scaleIng(str,f){if(f===1)return str;return str.split(", ").map(part=>/^\d/.test(part)?scaleOne(part,f):part).join(", ")}
+function scaleOne(str,f){
+  const m=str.match(/^(\d+(?:\.\d+)?(?:\/\d+)?)(?:\s*[–-]\s*(\d+(?:\.\d+)?))?(\s+)(.*)$/);
+  if(!m)return str;
+  const num=t=>t.includes("/")?t.split("/")[0]/t.split("/")[1]:+t;
+  let rest=m[4];const unit=(rest.match(/^(g|kg|ml|l|tbsp|tsp)\b/i)||[,""])[1].toLowerCase();
+  const a=num(m[1])*f,b=m[2]?num(m[2])*f:null;
+  if(/^eggs?\b/i.test(rest)){const e=Math.max(1,Math.round(a));return e+m[3]+(e>1?rest.replace(/^egg\b/i,"eggs"):rest.replace(/^eggs\b/i,"egg"))}
+  if(unit==="ml"&&a>=1000)return fmtQty(a/1000,"l")+m[3]+"L"+rest.slice(2);
+  if(unit==="l"&&a<1)return fmtQty(a*1000,"ml")+m[3]+"ml"+rest.slice(1);
+  let q=fmtQty(a,unit)+(b!=null?"–"+fmtQty(b,unit):"");
+  if(!unit){const big=(b!=null?b:a)>1.01;
+    for(const [s1,p1] of Object.entries(PLUR)){const lo=rest.toLowerCase();
+      if(big&&lo.startsWith(s1)&&!lo.startsWith(p1)&&/^[^a-z]/i.test(rest.slice(s1.length)||" ")){rest=p1+rest.slice(s1.length);break}
+      if(!big&&lo.startsWith(p1)&&p1!==s1&&/^[^a-z]/i.test(rest.slice(p1.length)||" ")){rest=s1+rest.slice(p1.length);break}}}
+  return q+m[3]+rest;
+}
+const recIngHtml=x=>{const f=srvOf(x)/x.serves;return x.ing.map(i=>`<li>${scaleIng(i,f)}</li>`).join("")};
+const IT={pasta:"pasta",spaghetti:"spaghetti",rice:"riso",potato:"patate patata",potatoes:"patate",zucchini:"zucchine zucchina",carrot:"carote carota",carrots:"carote",onion:"cipolla",garlic:"aglio",celery:"sedano",tomato:"pomodoro pomodori",tomatoes:"pomodori pomodoro",pepper:"peperone peperoni",eggplant:"melanzane melanzana",cucumber:"cetriolo",lettuce:"insalata lattuga",leek:"porri porro",leeks:"porri",fennel:"finocchio",squash:"zucca",pumpkin:"zucca",spinach:"spinaci",mushroom:"funghi fungo",mushrooms:"funghi",peas:"piselli",beans:"fagioli fagiolini",lemon:"limone",cherries:"ciliegie",cherry:"ciliegie",strawberries:"fragole",berries:"frutti di bosco",banana:"banane",apple:"mele mela",orange:"arance arancia",peach:"pesche pesca",melon:"melone",egg:"uova uovo",eggs:"uova uovo",milk:"latte",yogurt:"yogurt",cheese:"formaggio",butter:"burro",chicken:"pollo",turkey:"tacchino",pork:"maiale",beef:"manzo",ham:"prosciutto cotto",prosciutto:"prosciutto crudo salame",salmon:"salmone",cod:"merluzzo",fish:"pesce",tuna:"tonno",shrimp:"gamberi",bacon:"pancetta",anchovies:"acciughe alici",sardines:"sardine sgombro",mussels:"cozze vongole",liver:"fegato trippa",chickpeas:"ceci",lentils:"lenticchie",nuts:"noci mandorle",oil:"olio",broth:"brodo",basil:"basilico",parsley:"prezzemolo",rosemary:"rosmarino",oregano:"origano",chili:"peperoncino",capers:"capperi",olives:"olive",ginger:"zenzero",cinnamon:"cannella",honey:"miele",beer:"birra",wine:"vino",bread:"pane",soup:"zuppa minestra brodo",oats:"avena",water:"acqua",juice:"succo"};
+const itWords=t=>{const out=[];String(t).toLowerCase().split(/[^a-z]+/).forEach(w=>{if(IT[w])out.push(IT[w])});return out.join(" ")};
+const recText=x=>{const t=[x.name,x.meal,x.ing.join(" "),x.fl?"attack day flare":"",x.ni?"low nickel":""].join(" ");return (t+" "+itWords(t)).toLowerCase()};
+const matchQ=(text,q)=>q.split(/\s+/).filter(Boolean).every(w=>text.includes(w));
+function recFilter(){const q=recQ.toLowerCase().trim();let n=0,tot=0;document.querySelectorAll("#view details.rec[data-s]").forEach(d=>{tot++;const ok=!q||matchQ(d.dataset.s,q);d.classList.toggle("hide",!ok);if(ok)n++});const c=$("#rcount");if(c)c.textContent=q?`${n} recipe${n===1?"":"s"} found for "${recQ.trim()}"`:`${RECIPES.length} recipes · all low purine`;let e=$("#rnone");if(q&&!n){if(!e){e=document.createElement("div");e.id="rnone";e.className="empty";$("#view").appendChild(e)}e.textContent=tot?`No recipes match "${recQ.trim()}"${recMeal!=="All"?" in "+recMeal+". Try the All button.":"."}`:""}else if(e)e.remove()}
+function render(){
+  if(!S)return;
+  for(const b of document.querySelectorAll("#nav button")){if(b.dataset.tab===tab)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")}
+  const v=$("#view");
+  const fid=document.activeElement&&document.activeElement.id, ftab={fq:"food",rq:"recipes",frq:"fridge"}[fid];
+  if(ftab&&ftab===tab&&lastTab===tab){if(tab==="food")renderFoodList();else if(tab==="recipes"){const sv=document.activeElement.value;v.innerHTML=vRecipes();const i=$("#rq");i.value=sv;i.focus();recFilter()}else frFilter();return}
+  const open=[...v.querySelectorAll("details[open]")].map(d=>d.dataset.id);
+  lastTab=tab;
+  v.innerHTML=({today:vToday,food:vFood,recipes:vRecipes,fridge:vFridge,attacks:vAttacks,pills:vPills})[tab]();
+  if(tab==="food")renderFoodList();
+  if(tab==="recipes")recFilter();
+  if(tab==="fridge")frFilter();
+  open.forEach(id=>{const d=v.querySelector(`details[data-id="${id}"]`);if(d)d.open=true});
+}
+
+function vToday(){
+  const c=cfg(),n=waterOn(today()),goal=c.goal,pct=Math.min(1,n/goal),ml=n*c.ml;
+  const r=54,C=2*Math.PI*r;
+  const a=activeAttack();
+  const ended=list("attacks").filter(x=>x.end).sort((x,y)=>y.end-x.end)[0];
+  const hr=new Date().getHours();
+  const hello=(hr<12?"Buongiorno":hr<18?"Buon pomeriggio":"Buonasera")+(c.name?", "+esc(c.name):"");
+  let top;
+  if(a){
+    const lp=attackLast(a);
+    top=`<div class="card banner"><div class="kick">Attack in progress</div>
+    <h2 style="font-size:30px;margin:4px 0 6px">Day ${attackDays(a)} · ${esc(a.joint||"")}${a.side?" ("+esc(a.side)+")":""}</h2>
+    <div>Pain now: <b>${lp}/10</b> · started ${fmtDS(a.start)}. Rest it, raise it, ice it, and drink extra water.</div>
+    <div class="brow" style="margin-top:12px"><button class="btn" data-act="pain" data-id="${a.id}">Update pain</button><button class="btn alt" data-act="dose">Log a pill</button><button class="btn alt" data-act="end" data-id="${a.id}">It's over</button><button class="btn alt" data-act="flaresoups">Attack-day soups</button></div></div>`;
+  }else{
+    const since=ended?dayDiff(ended.end,Date.now()):null;
+    top=`<div class="card"><div class="kick">${hello}</div>
+    ${since==null?`<div class="since" style="font-size:40px;margin:8px 0">No attacks logged</div><div class="kick">When one starts, tap the button below so you can track it.</div>`
+      :`<div class="since">${since}</div><div style="font-weight:800;font-size:18px">day${since===1?"":"s"} without an attack</div><div class="kick">Last one ended ${fmtD(ended.end)}</div>`}
+    <div class="brow" style="margin-top:14px"><button class="btn" data-act="newatt">I'm having an attack</button><button class="btn alt" data-act="dose">Log a pill</button></div></div>`;
+  }
+  const glasses=Array.from({length:Math.max(goal,n)},(_,i)=>`<button class="gl" data-act="setw" data-n="${i<n?i:i+1}" aria-label="${i+1} glasses">${glassSvg(i<n)}</button>`).join("");
+  const water=`<div class="card"><h2>Water today</h2><div class="hero">
+    <div><div class="kick">${n>=goal?"Goal reached. Keep going during long shifts.":`${goal-n} more glass${goal-n===1?"":"es"} to reach your goal`}</div>
+    <div class="glasses">${glasses}</div>
+    <div class="brow"><button class="btn water" data-act="w+">+ 1 glass</button><button class="btn alt small" style="flex:0 1 90px;border-color:var(--water);color:var(--water)" data-act="w-">− 1</button></div></div>
+    <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--waterbg)" stroke-width="12"/><circle cx="60" cy="60" r="${r}" fill="none" stroke="var(--water)" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C*pct} ${C}"/></svg>
+    <div class="c"><div class="big">${n}</div><div class="kick">of ${goal} glasses</div><div class="kick">${parseFloat((ml/1000).toFixed(2))} L</div></div></div>
+  </div></div>`;
+  const daily=list("meds").filter(m=>m.kind==="daily");
+  const td=dosesOn(today());
+  const dailyCard=`<div class="card"><h2>Pills today</h2>${daily.length?daily.map(m=>{const took=td.find(d=>d.med===m.id);return `<div class="chk"><div class="nm">${esc(m.name)}<small>${esc(m.amt||"")}${took?" · taken "+fmtT(took.t):""}</small></div><button class="tick ${took?"on":""}" data-act="daily" data-id="${m.id}" aria-label="${took?"Undo":"Mark taken"}">${took?"✓":""}</button></div>`}).join("")
+    :`<div class="kick">Add your daily medicine in the Pills tab to tick it off here each day.</div><div class="brow" style="margin-top:10px"><button class="btn alt small" data-act="go" data-to="pills">Go to Pills</button></div>`}
+    ${td.filter(d=>!daily.some(m=>m.id===d.med)).map(d=>`<div class="chk"><div class="nm">${esc(d.name)}<small>${[d.amt,fmtT(d.t)].filter(Boolean).map(esc).join(" · ")}</small></div></div>`).join("")}</div>`;
+  const days=[...Array(7)].map((_,i)=>ymd(Date.now()-(6-i)*dayMs));
+  const week=`<div class="card"><h2>Last 7 days</h2><div class="bars">${days.map(d=>{const w=waterOn(d);return `<div class="bar"><span>${new Date(d+"T12:00").toLocaleDateString(undefined,{weekday:"short"})}</span><div class="t"><i class="${w>=goal?"full":""}" style="width:${Math.min(100,w/goal*100)}%"></i></div><span>${w} gl.</span></div>`}).join("")}</div></div>`;
+  const tipI=Math.floor(Date.now()/dayMs)%TIPS.length;
+  const tip=`<div class="card tip"><div class="kick">Tip of the day</div><p>${TIPS[tipI]}</p></div>`;
+  return top+`<div class="grid2"><div>${water}${tip}</div><div>${dailyCard}${week}</div></div>`;
+}
+function glassSvg(full){return `<svg viewBox="0 0 30 38"><path d="M3 2h24l-3 34H6z" fill="${full?"var(--water)":"none"}" stroke="var(--water)" stroke-width="2.5" stroke-linejoin="round"/></svg>`}
+
+function vFood(){
+  return `<div class="legend"><div class="t-ok">Enjoy<small>Low purine, eat freely</small></div><div class="t-mid">Go easy<small>Small portions, not daily</small></div><div class="t-bad">Avoid<small>High purine triggers</small></div></div>
+  <div class="search"><input id="fq" type="search" placeholder="Search food (e.g. tuna, birra)" value="${esc(foodQ)}" aria-label="Search food"></div>
+  <div class="chips">${[["all","All"],["ok","Enjoy"],["mid","Go easy"],["bad","Avoid"]].map(([k,t])=>`<button class="chip" data-act="tier" data-t="${k}" aria-pressed="${foodTier===k}">${t}</button>`).join("")}</div>
+  <div id="flist"></div><div class="foot">General guidance for low-purine eating. Your doctor's advice comes first.</div>`;
+}
+function renderFoodList(){
+  const q=foodQ.toLowerCase();
+  const f=FOODS.filter(x=>(foodTier==="all"||x[2]===foodTier)&&(!q||(x[0]+" "+x[1]+" "+x[3]).toLowerCase().includes(q)));
+  const cats=[...new Set(f.map(x=>x[3]))];
+  const col={ok:"var(--ok)",mid:"var(--mid)",bad:"var(--bad)"};
+  $("#flist").innerHTML=f.length?cats.map(c=>`<div class="fcat">${c}</div>`+f.filter(x=>x[3]===c).map(x=>`<div class="food"><div class="d" style="background:${col[x[2]]}"></div><div><b>${x[0]}</b> <i>${x[1]}</i><p>${x[4]}</p></div></div>`).join("")).join(""):`<div class="empty">Nothing found for "${esc(foodQ)}".</div>`;
+}
+
+function vRecipes(){
+  const favs=S.favs;const isFav=id=>favs[id]&&!favs[id].x;
+  const meals=["All","♥ Saved","Attack days","Low nickel","Soup","Breakfast","Lunch","Dinner","Snack","Drink"];
+  const r=RECIPES.filter(x=>recMeal==="All"||(recMeal==="♥ Saved"?isFav(x.id):recMeal==="Low nickel"?x.ni:recMeal==="Attack days"?x.fl:x.meal===recMeal));
+  if(recMeal==="Attack days")r.sort((a,b)=>(b.meal==="Soup")-(a.meal==="Soup"));
+  return `<div class="search"><input id="rq" type="search" placeholder="Search recipes or ingredients (e.g. zucchini, risotto)" value="${esc(recQ)}" aria-label="Search recipes" autocomplete="off"></div>
+  <div class="kick" style="margin-bottom:8px" id="rcount">${RECIPES.length} recipes · all low purine</div><div class="chips">${meals.map(m=>`<button class="chip" data-act="meal" data-m="${m}" aria-pressed="${recMeal===m}">${m}</button>`).join("")}</div>
+  ${recMeal==="Attack days"||recMeal==="Soup"?`<div class="card flnote"><b>Eating during an attack:</b> keep meals simple and meat-free, skip alcohol completely, and drink extra water. A bowl of broth soup counts toward your fluids too. Make the vegetable broth on a good day and freeze it, so these soups take 10 minutes when your foot hurts.</div>`:""}
+  ${r.length?r.map(x=>`<details class="rec" data-id="${x.id}" data-s="${esc(recText(x))}"><summary><div class="ic" style="background:${x.bg}">${ICONS[x.ic]}</div><div><h3>${x.name}</h3><div class="meta">${x.meal} · ${x.time} · serves <span id="sm-${x.id}">${srvOf(x)}</span>${x.fl?' · <span class="fl">Attack day</span>':""}${x.ni?' · <span class="ni">Low nickel</span>':""}</div></div>
+  <button class="heart ${isFav(x.id)?"on":""}" data-act="fav" data-id="${x.id}" aria-label="Save recipe"><svg width="24" height="24" viewBox="0 0 24 24" fill="${isFav(x.id)?"currentColor":"none"}" stroke="currentColor" stroke-width="2"><path d="M12 21s-8-5-8-11a4.5 4.5 0 0 1 8-3 4.5 4.5 0 0 1 8 3c0 6-8 11-8 11z"/></svg></button></summary>
+  <div class="body"><div class="srv"><span>Servings</span><button class="sbt" data-act="srv" data-id="${x.id}" data-d="-1" aria-label="Fewer servings">−</button><b id="sv-${x.id}">${srvOf(x)}</b><button class="sbt" data-act="srv" data-id="${x.id}" data-d="1" aria-label="More servings">+</button><button class="btn ghost small ${srvOf(x)===x.serves?"hide":""}" id="sr-${x.id}" data-act="srv" data-id="${x.id}" data-d="0">Reset to ${x.serves}</button></div><div><h4>Ingredients</h4><ul id="ing-${x.id}">${recIngHtml(x)}</ul><div class="lnote ${srvOf(x)===x.serves?"hide":""}" id="sn-${x.id}">Amounts adjusted. Steps and cooking times stay the same; use a bigger pot or dish if needed.</div></div><div><h4>Steps</h4><ol>${x.steps.map(i=>`<li>${i}</li>`).join("")}</ol></div><div class="why"><b>Why it's gout-friendly:</b> ${x.why}</div></div></details>`).join("")
+  :`<div class="empty">No saved recipes yet. Tap the heart on any recipe.</div>`}`;
+}
+
+function vAttacks(){
+  const all=list("attacks").sort((a,b)=>b.start-a.start);
+  const yr=all.filter(a=>a.start>Date.now()-365*dayMs);
+  const done=all.filter(a=>a.end);
+  const avg=done.length?(done.reduce((s,a)=>s+attackDays(a),0)/done.length):0;
+  const count=(arr)=>{const m={};arr.forEach(k=>m[k]=(m[k]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1])[0]};
+  const topJ=count(all.map(a=>a.joint).filter(Boolean));
+  const topT=count(all.flatMap(a=>a.triggers||[]).filter(t=>t!=="Don't know"));
+  const ended=done.sort((x,y)=>y.end-x.end)[0];
+  const now=new Date();
+  const months=[...Array(12)].map((_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-11+i,1);return{d,n:all.filter(a=>{const s=new Date(a.start);return s.getFullYear()===d.getFullYear()&&s.getMonth()===d.getMonth()}).length}});
+  const mx=Math.max(1,...months.map(m=>m.n));
+  const act=activeAttack();
+  return `<div class="brow" style="margin-bottom:14px">${act?`<button class="btn" data-act="pain" data-id="${act.id}">Update pain</button><button class="btn alt" data-act="end" data-id="${act.id}">Attack is over</button>`:`<button class="btn" data-act="newatt">+ Log an attack</button>`}<button class="btn alt" data-act="report">Copy summary for doctor</button></div>
+  <div class="stats">
+   <div class="stat"><b>${yr.length}</b><span>attacks in 12 months</span></div>
+   <div class="stat"><b>${act?"Now":ended?dayDiff(ended.end,Date.now()):"–"}</b><span>${act?"attack in progress":"days since last"}</span></div>
+   <div class="stat"><b>${avg?avg.toFixed(1):"–"}</b><span>days per attack (avg)</span></div>
+   <div class="stat"><b style="font-size:20px;padding:5px 0">${topJ?esc(topJ[0]):"–"}</b><span>most affected joint</span></div>
+   <div class="stat"><b style="font-size:20px;padding:5px 0">${topT?esc(topT[0]):"–"}</b><span>most common trigger</span></div>
+   <div class="stat"><b>${all.length?(all.reduce((s,a)=>s+attackPainMax(a),0)/all.length).toFixed(1):"–"}</b><span>average worst pain /10</span></div>
+  </div>
+  <div class="card"><h2>Attacks by month</h2><div class="months">${months.map(m=>`<div><span>${m.n||""}</span><i class="${m.n?"":"z"}" style="height:${m.n?m.n/mx*80:3}px"></i>${m.d.toLocaleDateString(undefined,{month:"narrow"})}</div>`).join("")}</div></div>
+  ${all.length?all.map(attCard).join(""):`<div class="empty">No attacks logged yet. Hopefully it stays that way.</div>`}`;
+}
+function attCard(a){
+  const mx=attackPainMax(a);
+  const pts=[{t:a.start,p:a.pain},...(a.checks||[])].sort((x,y)=>x.t-y.t);
+  let spark="";
+  if(pts.length>1){const t0=pts[0].t,t1=pts[pts.length-1].t||t0+1,W=300,H=44;
+    const xy=pts.map(p=>[((p.t-t0)/((t1-t0)||1))*(W-8)+4,H-4-(p.p/10)*(H-8)]);
+    spark=`<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polyline points="${xy.map(p=>p.join(",")).join(" ")}" fill="none" stroke="var(--cherry)" stroke-width="2.5" vector-effect="non-scaling-stroke"/>${xy.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3" fill="var(--cherry)"/>`).join("")}</svg>`}
+  const pills=list("doses").filter(d=>d.att===a.id).length;
+  return `<div class="att ${a.end?"":"live"}"><div class="top"><div><div class="kick">${a.end?`${fmtD(a.start)} – ${fmtDS(a.end)} · ${attackDays(a)} day${attackDays(a)===1?"":"s"}`:`Started ${fmtD(a.start)} · day ${attackDays(a)} · ongoing`}</div>
+  <h3>${esc(a.joint||"Attack")}${a.side?" · "+esc(a.side):""}</h3></div><div class="painbadge" style="background:${painCol(mx)}">${mx}<small>max</small></div></div>
+  ${spark}
+  ${(a.triggers||[]).length?`<div class="tags">${a.triggers.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>`:""}
+  ${a.notes?`<p style="margin:8px 0 0">${esc(a.notes)}</p>`:""}
+  ${pills?`<div class="kick" style="margin-top:6px">${pills} pill${pills===1?"":"s"} logged for this attack</div>`:""}
+  <div class="acts">${a.end?"":`<button class="btn small" data-act="pain" data-id="${a.id}">Update pain</button>`}<button class="btn alt small" data-act="editatt" data-id="${a.id}">Edit</button><button class="btn ghost small" data-act="delatt" data-id="${a.id}">Delete</button></div></div>`;
+}
+
+function vPills(){
+  const meds=list("meds").sort((a,b)=>a.name.localeCompare(b.name));
+  const ds=list("doses").sort((a,b)=>b.t-a.t).slice(0,120);
+  const byDay={};ds.forEach(d=>{const k=ymd(d.t);(byDay[k]=byDay[k]||[]).push(d)});
+  const atts=Object.fromEntries(list("attacks").map(a=>[a.id,a]));
+  return `<div class="brow" style="margin-bottom:14px"><button class="btn" data-act="dose">+ Log a pill</button><button class="btn alt" data-act="newmed">+ Add a medicine</button></div>
+  <div class="card warn"><b>Take only what your doctor or pharmacist prescribed.</b> This log records what you take; it doesn't check doses or interactions. If pain is severe, you get a fever, or the joint is red and hot with chills, get medical help.</div>
+  <div class="card"><h2>My medicines</h2>${meds.length?meds.map(m=>`<div class="med"><div class="pillic" style="background:${(MEDKINDS[m.kind]||MEDKINDS.other).c}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><rect x="3" y="8" width="18" height="8" rx="4" transform="rotate(-35 12 12)"/></svg></div><div class="nm"><b>${esc(m.name)}</b><small>${(MEDKINDS[m.kind]||MEDKINDS.other).t}${m.amt?" · "+esc(m.amt):""}</small></div><button class="btn alt small" data-act="editmed" data-id="${m.id}">Edit</button></div>`).join(""):`<div class="kick">No medicines yet. Add the ones your doctor gave you: your daily one and the ones for attacks.</div>`}</div>
+  <div class="card"><h2>Pill history</h2>${Object.keys(byDay).length?Object.entries(byDay).map(([d,arr])=>`<div class="day">${d===today()?"Today":new Date(d+"T12:00").toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"})}</div>`+arr.map(x=>`<div class="dose"><span class="tm">${fmtT(x.t)}</span><div><b>${esc(x.name)}</b><small>${[x.amt,atts[x.att]?"attack ("+(atts[x.att].joint||"")+")":"",x.note].filter(Boolean).map(esc).join(" · ")}</small></div><button class="x" data-act="deldose" data-id="${x.id}" aria-label="Delete">×</button></div>`).join("")).join(""):`<div class="kick">Nothing logged yet.</div>`}</div>`;
+}
+
+/* ============ EMPTY FRIDGE ============ */
+// [id, name, category, tier ok|mid|bad, highNickel 0/1, quantity for 2 people, short name for steps]
+const FR_CATS=["Pasta, rice & bread","Vegetables","Fruit","Dairy & eggs","Meat & fish","Beans, nuts & tofu","Pantry & herbs","Drinks & extras"];
+const FR=[
+["spaghetti","Spaghetti / long pasta",0,"ok",0,"180 g spaghetti","spaghetti"],
+["shortpasta","Short pasta (penne, fusilli)",0,"ok",0,"180 g short pasta","pasta"],
+["pastina","Pastina / orzo",0,"ok",0,"80 g pastina","pastina"],
+["rice","White rice",0,"ok",0,"150 g white rice","rice"],
+["gnocchi","Gnocchi",0,"ok",0,"500 g gnocchi","gnocchi"],
+["potato","Potatoes",0,"ok",0,"3 medium potatoes","potatoes"],
+["bread","White bread",0,"ok",0,"4 slices white bread (stale is fine)","bread"],
+["wholebread","Whole-grain bread",0,"ok",1,"4 slices whole-grain bread","bread"],
+["polenta","Polenta (cornmeal)",0,"ok",0,"150 g polenta","polenta"],
+["tortilla","Flour tortillas",0,"ok",0,"2 large flour tortillas","tortillas"],
+["oats","Oats",0,"ok",1,"80 g oats","oats"],
+["zucchini","Zucchini",1,"ok",0,"2 zucchini","zucchini"],
+["carrot","Carrots",1,"ok",0,"2 carrots","carrots"],
+["onion","Onions",1,"ok",0,"1 onion","onion"],
+["garlic","Garlic",1,"ok",0,"2 garlic cloves","garlic"],
+["celery","Celery",1,"ok",0,"1 celery stick","celery"],
+["tomato","Fresh tomatoes",1,"ok",0,"4 ripe tomatoes","tomatoes"],
+["passata","Passata (glass jar)",1,"ok",0,"400 ml passata","passata"],
+["cantom","Canned tomatoes",1,"ok",1,"1 can (400 g) tomatoes","canned tomatoes"],
+["pepper","Bell peppers",1,"ok",0,"1 bell pepper","bell pepper"],
+["eggplant","Eggplant",1,"ok",0,"1 eggplant","eggplant"],
+["cucumber","Cucumber",1,"ok",0,"1 cucumber","cucumber"],
+["lettuce","Lettuce / salad greens",1,"ok",0,"2 handfuls salad greens","salad greens"],
+["leek","Leeks",1,"ok",0,"2 leeks","leeks"],
+["fennel","Fennel",1,"ok",0,"1 fennel bulb","fennel"],
+["squash","Squash / pumpkin",1,"ok",0,"500 g squash","squash"],
+["spinach","Spinach",1,"ok",1,"2 handfuls spinach","spinach"],
+["mushroom","Mushrooms",1,"ok",0,"200 g mushrooms","mushrooms"],
+["peas","Peas",1,"ok",1,"150 g peas","peas"],
+["greenbean","Green beans",1,"ok",0,"200 g green beans","green beans"],
+["broccoli","Broccoli / cauliflower",1,"ok",0,"300 g broccoli or cauliflower","broccoli"],
+["lemon","Lemons",1,"ok",0,"1 lemon","lemon"],
+["cherries","Cherries (fresh or frozen)",2,"ok",0,"a big handful of cherries","cherries"],
+["berries","Strawberries / blueberries",2,"ok",0,"a handful of berries","berries"],
+["banana","Bananas",2,"ok",0,"1 banana","banana"],
+["apple","Apples",2,"ok",0,"1 apple","apple"],
+["orange","Oranges",2,"ok",0,"1 orange","orange"],
+["peach","Peaches",2,"ok",0,"1 peach","peach"],
+["melon","Melon",2,"ok",0,"1/4 melon","melon"],
+["dried","Dried fruit / raisins",2,"ok",1,"a small handful of dried fruit","dried fruit"],
+["eggs","Eggs",3,"ok",0,"4 eggs","eggs"],
+["milk","Milk",3,"ok",0,"250 ml milk (low-fat if you have it)","milk"],
+["yogurt","Yogurt",3,"ok",0,"200 g plain yogurt","yogurt"],
+["ricotta","Ricotta",3,"ok",0,"150 g ricotta","ricotta"],
+["mozzarella","Mozzarella",3,"ok",0,"125 g mozzarella","mozzarella"],
+["parmigiano","Parmigiano",3,"ok",0,"40 g parmigiano","parmigiano"],
+["feta","Feta",3,"ok",0,"60 g feta","feta"],
+["cottage","Cottage cheese",3,"ok",0,"200 g cottage cheese","cottage cheese"],
+["butter","Butter",3,"ok",0,"1 tbsp butter","butter"],
+["chicken","Chicken breast",4,"mid",0,"240 g chicken breast (120 g each)","chicken"],
+["turkey","Turkey (breast or ground)",4,"mid",0,"200 g turkey","turkey"],
+["pork","Pork",4,"mid",0,"200 g lean pork loin","pork"],
+["beef","Beef / ground beef",4,"mid",0,"200 g lean beef","beef"],
+["ham","Cooked ham",4,"mid",0,"80 g cooked ham","ham"],
+["salami","Prosciutto / salami",4,"mid",0,"40 g prosciutto","prosciutto"],
+["sausage","Sausages",4,"mid",0,"2 sausages","sausage"],
+["salmon","Salmon",4,"mid",0,"2 salmon fillets (120 g each)","salmon"],
+["cod","Cod / sole / white fish",4,"mid",0,"2 white fish fillets (120 g each)","fish"],
+["tuna","Canned tuna",4,"mid",1,"1 small can tuna, drained","tuna"],
+["shrimp","Shrimp",4,"mid",1,"150 g shrimp","shrimp"],
+["bacon","Bacon / pancetta",4,"bad",0,"",""],
+["anchovy","Anchovies (acciughe)",4,"bad",0,"",""],
+["sardine","Sardines / mackerel / herring",4,"bad",0,"",""],
+["clams","Mussels / clams (cozze, vongole)",4,"bad",1,"",""],
+["liver","Liver / organ meats",4,"bad",0,"",""],
+["game","Game (venison, duck, rabbit)",4,"bad",0,"",""],
+["chickpeas","Chickpeas",5,"ok",1,"1 can chickpeas, drained","chickpeas"],
+["lentils","Lentils",5,"ok",1,"150 g lentils","lentils"],
+["beans","Beans",5,"ok",1,"1 can beans, drained","beans"],
+["tofu","Tofu",5,"ok",1,"200 g tofu","tofu"],
+["nuts","Nuts",5,"ok",1,"a small handful of nuts","nuts"],
+["oil","Olive oil",6,"ok",0,"2–3 tbsp olive oil","olive oil"],
+["vegbroth","Vegetable broth",6,"ok",0,"1 L vegetable broth","vegetable broth"],
+["meatbroth","Meat broth / stock cubes",6,"bad",0,"",""],
+["basil","Basil",6,"ok",0,"fresh basil","basil"],
+["parsley","Parsley",6,"ok",0,"parsley","parsley"],
+["rosemary","Rosemary",6,"ok",0,"1 sprig rosemary","rosemary"],
+["oregano","Oregano",6,"ok",0,"1 tsp oregano","oregano"],
+["chili","Chili flakes",6,"ok",0,"a pinch of chili flakes","chili"],
+["capers","Capers",6,"ok",0,"1 tbsp capers","capers"],
+["olives","Olives",6,"ok",0,"a handful of olives","olives"],
+["ginger","Fresh ginger",6,"ok",0,"1 thumb fresh ginger","ginger"],
+["cinnamon","Cinnamon",6,"ok",0,"a pinch of cinnamon","cinnamon"],
+["honey","Honey / maple syrup",6,"mid",0,"1 tsp honey or maple syrup","honey"],
+["chocolate","Chocolate / cocoa",6,"ok",1,"",""],
+["yeast","Yeast extract (Marmite)",6,"bad",0,"",""],
+["tartcherry","Tart cherry juice (unsweetened)",7,"ok",0,"100 ml unsweetened tart cherry juice","tart cherry juice"],
+["beer","Beer",7,"bad",0,"",""],
+["wine","Wine",7,"bad",0,"",""],
+["spirits","Spirits / liquor",7,"bad",0,"",""],
+["soda","Soda / energy drinks",7,"bad",0,"",""],
+["juice","Sweetened fruit juice",7,"bad",0,"",""],
+].map(a=>({id:a[0],name:a[1],cat:a[2],tier:a[3],ni:a[4],q:a[5],s:a[6]}));
+const FRI=Object.fromEntries(FR.map(x=>[x.id,x]));
+const BADWHY={
+beer:"Beer is one of the strongest gout triggers: alcohol plus purines from brewer's yeast. Even alcohol-free beer has purines.",
+wine:"Alcohol raises uric acid and slows how your kidneys clear it. The recipe works fine without it.",
+spirits:"Alcohol raises uric acid and makes attacks more likely.",
+soda:"Sugary drinks are full of fructose, which raises uric acid. Have water or sparkling water instead.",
+juice:"Sweetened juice is a big dose of fructose, which raises uric acid. Eat the whole fruit instead.",
+bacon:"Bacon and pancetta are processed, salty and fatty meats that are linked with more gout attacks.",
+anchovy:"Anchovies are one of the highest-purine foods there is.",
+sardine:"Sardines, mackerel and herring are very high in purines.",
+clams:"Mussels and clams are very high in purines (and high in nickel).",
+liver:"Liver and other organ meats are among the highest-purine foods.",
+game:"Game meats are high in purines.",
+meatbroth:"Meat broth, gravy and stock cubes are concentrated purines. The recipe uses water or vegetable broth instead.",
+yeast:"Yeast extract is extremely high in purines.",
+};
+const ATTACKWHY="During an attack it's best to keep purines as low as possible for a few days, so meat and fish wait until it's over.";
+const NIWHY="High in nickel, which you're sensitive to.";
+const KEEPNOTE={
+beef:"Red meat raises gout risk: used as a small portion (100 g each), best not more than once a week.",
+pork:"Pork is moderate in purines: kept to a small portion.",
+sausage:"Sausages are processed and salty: one each at most, as a treat.",
+salami:"Cured meats are salty: just a little, for flavour.",
+shrimp:"Shrimp are moderate to high in purines: small portion only, not often.",
+tuna:"Tuna is moderate to high in purines: a small can for two.",
+salmon:"Salmon is moderate in purines: fine once a week.",
+chicken:"Chicken is moderate: one palm-size portion (about 120 g) each.",
+turkey:"Turkey is moderate: about 100 g each.",
+honey:"Honey and syrup are fructose: just a teaspoon.",
+};
+const VEG_SOUP=["zucchini","carrot","celery","leek","fennel","squash","potato","pepper","greenbean","peas","spinach","mushroom","broccoli","tomato","eggplant"];
+const BLEND=["squash","zucchini","carrot","leek","fennel","peas","broccoli","pepper","mushroom","potato"];
+const SAUTE=["zucchini","pepper","eggplant","mushroom","spinach","peas","greenbean","broccoli","leek","fennel","squash","carrot"];
+const RAW=["tomato","cucumber","pepper","lettuce","carrot","fennel"];
+const HERBS=["basil","parsley","rosemary","oregano","chili"];
+const FRUIT=["cherries","berries","banana","peach","apple","orange","melon"];
+
+let frQ="",frSel=new Set(LS.get("mg.fridge",[])), frAttack=null, frNi=LS.get("mg.fridgeNi",true), frIdeas=null, frIdx=0;
+
+function frList(ids,amp){const n=ids.map(i=>FRI[i].s);if(n.length<2)return n.join("");return n.slice(0,-1).join(", ")+(amp?" & ":" and ")+n[n.length-1]}
+function frGenerate(){
+  const attack=frAttack, removed=[], kept=new Set(), notes=[];
+  for(const id of frSel){const it=FRI[id];if(!it)continue;
+    if(it.tier==="bad")removed.push([it.name,BADWHY[id]||"Not good for gout."]);
+    else if(attack&&it.cat===4)removed.push([it.name,ATTACKWHY]);
+    else if(frNi&&it.ni)removed.push([it.name,NIWHY]);
+    else kept.add(id);}
+  const has=i=>kept.has(i), first=a=>a.find(has), all=a=>a.filter(has);
+  const arom=all(["onion","garlic"]), fat=has("oil")?"oil":has("butter")?"butter":null;
+  const herbs=all(HERBS), cheese=first(["parmigiano","ricotta","mozzarella","feta"]);
+  const fatTxt=fat==="butter"?"a little butter":"olive oil";
+  const finish=()=>{const f=[];if(has("parmigiano"))f.push("parmigiano");herbs.forEach(h=>f.push(h==="rosemary"?"chopped rosemary":FRI[h].s));if(has("lemon"))f.push("a squeeze of lemon");if(has("oil"))f.push("a drizzle of olive oil");return f.length?"Finish with "+f.slice(0,4).join(", ").replace(/, ([^,]*)$/," and $1")+".":"Taste and add salt and pepper."};
+  const ideas=[];
+  const add=(o)=>{o.ids=[...new Set(o.ids.filter(has))];ideas.push(o)};
+  const prot=attack?null:first(["chicken","turkey","shrimp","salmon","cod","tuna","ham","pork","beef","sausage"]);
+  const tom=first(["passata","tomato","cantom"]);
+
+  // 1 soup in brodo
+  {const starch=first(["pastina","rice","shortpasta","spaghetti"]),egg=has("eggs"),vegs=all(VEG_SOUP).slice(0,4);
+   if((starch||egg)&&(has("vegbroth")||vegs.length+arom.length>0)){
+    const st=[];
+    if(has("vegbroth"))st.push(`Bring 1 L of vegetable broth to a simmer.${vegs.length?` Dice the ${frList(vegs)} small and cook them in it for 12–15 minutes.`:""}`);
+    else st.push(`Make a quick broth: put the ${frList([...vegs,...arom])} in a pot with 1.2 L of water and a good pinch of salt. Simmer 20 minutes${vegs.length?"; leave the vegetables in, diced small":""}.`);
+    if(starch==="rice")st.push("Add the rice and cook about 15 minutes.");
+    else if(starch==="pastina")st.push("Add the pastina and cook 5–6 minutes.");
+    else if(starch)st.push(`Break the ${FRI[starch].s} into small pieces and cook it in the soup until tender.`);
+    if(egg)st.push(`Beat 2 eggs${has("parmigiano")?" with the parmigiano":""}. Pour them slowly into the simmering soup while stirring with a fork; they set in soft ribbons in about a minute.`);
+    st.push(finish());
+    const title=egg?(starch?`Stracciatella with ${frList([starch,...vegs.slice(0,2)])}`:"Stracciatella (egg & parmigiano soup)"+(vegs.length?` with ${frList(vegs.slice(0,2))}`:"")):(starch==="rice"?"Minestra di riso":starch==="pastina"?"Pastina in brodo":"Pasta in brodo")+(vegs.length?` with ${frList(vegs.slice(0,2))}`:"");
+    add({kind:"soup",title,qo:{eggs:"2 eggs"},time:has("vegbroth")?"20 min":"35 min",score:3+(attack?4:0)+vegs.length*.3-(["pastina","rice"].includes(starch)||!starch?0:1.5),ids:[starch,egg&&"eggs",...vegs,...arom,"vegbroth","parmigiano",...herbs,"lemon",fat],steps:st,
+     why:"Mostly liquid, so it counts toward your water. Vegetable broth instead of meat stock keeps purines low."+(egg?" Egg gives you protein without meat.":"")});}}
+
+  // 2 creamy blended soup
+  {const b=all(BLEND);if(b.length>=2){const dairy=first(["ricotta","yogurt","milk"]),v=b.slice(0,4);
+   add({kind:"soup",title:`Creamy ${frList(v.slice(0,2),1)} soup`,time:"30 min",score:3+(attack?3.5:0)+v.length*.4,ids:[...v,...arom,"vegbroth",dairy,"parmigiano",...herbs,"ginger",fat],
+    steps:[`Chop the ${frList([...v,...arom])}.`,`Soften the ${arom.length?frList(arom):FRI[v[0]].s} in ${fatTxt} for 5 minutes${has("ginger")?" with grated ginger":""}.`,`Add the vegetables and ${has("vegbroth")?"vegetable broth":"water"} just to cover (about 1 L), with salt. Simmer 20 minutes until soft.`,`Blend until smooth${dairy?` with the ${FRI[dairy].s}`:""}.`,finish()],
+    why:"Smooth, gentle and full of fluid. Only low-purine vegetables"+(dairy?", and the dairy is linked with lower uric acid.":".")});}}
+
+  // 3 pasta
+  {const P=first(["spaghetti","shortpasta"]),sv=all(SAUTE).slice(0,3);
+   if(P&&(tom||sv.length||has("ricotta")||cheese)){
+    const st=[`Boil the ${FRI[P].s} in well-salted water.`];
+    if(prot&&["chicken","turkey","shrimp","pork","beef","sausage","ham"].includes(prot))st.push(`Cut the ${FRI[prot].s} small and brown it in ${fatTxt} for 5–6 minutes. Set aside.`);
+    st.push(`In the same pan, warm ${arom.length?"the "+frList(arom)+" in ":""}${fatTxt}${has("chili")?" with the chili":""}.`);
+    if(sv.length)st.push(`Add the ${frList(sv)}, chopped, and cook 6–8 minutes until soft.`);
+    if(tom)st.push(`Add the ${FRI[tom].s}${tom==="tomato"?", chopped":""}, a pinch of salt, and simmer 10–12 minutes.`);
+    if(prot==="tuna"||prot==="salmon"||prot==="cod")st.push(`Flake in the ${FRI[prot].s} for the last 3 minutes.`);
+    else if(prot)st.push(`Return the ${FRI[prot].s} to the pan.`);
+    st.push(`Drain the pasta (keep a cup of the water) and toss it in the pan${has("ricotta")?` with the ricotta loosened with a splash of pasta water`:""}${has("mozzarella")&&!has("ricotta")?" with the mozzarella, cubed":""}.`);
+    st.push(finish());
+    const pn=P==="spaghetti"?"Spaghetti":"Pasta";
+    const title=tom?(sv.length?`${pn} with tomato & ${frList(sv.slice(0,2))}`:`${pn} al pomodoro`):has("ricotta")?`${pn} with ${sv.length?frList(sv.slice(0,2))+" & ":""}ricotta`:sv.length?`${pn} with ${frList(sv.slice(0,2))}`:`${pn} with ${FRI[cheese].s}`;
+    add({kind:"pasta",title:title+(prot?` and ${FRI[prot].s}`:""),time:"25 min",score:4-(attack?1:0)+sv.length*.3+(tom?.5:0),ids:[P,...sv,tom,...arom,"ricotta","mozzarella","parmigiano",...herbs,"lemon","olives","capers",prot,fat],steps:st,
+     why:"Pasta and vegetables are low purine, the base of a gout-friendly plate."+(prot?" The "+FRI[prot].s+" is kept to a small portion.":" No meat needed for big flavour.")});}}
+
+  // 4 risotto
+  {const v=all([...SAUTE,"tomato"]).slice(0,3);if(has("rice")&&(v.length||has("lemon")&&has("parmigiano"))){
+   add({kind:"main",title:v.length?`Risotto with ${frList(v.slice(0,2))}`:"Risotto al limone",time:"30 min",score:3+(attack?1:0)+v.length*.3,ids:["rice",...v,...arom,"vegbroth","parmigiano","butter","lemon",...herbs,fat],
+    steps:[`Heat about 1 L of ${has("vegbroth")?"vegetable broth":"salted water"} and keep it hot.`,`Soften ${arom.length?"the "+frList(arom):"a little of the vegetables"} in ${fatTxt}.${v.length?` Add the ${frList(v)}, diced, and cook 5 minutes.`:""}`,"Add the rice and stir 1 minute to toast it.","Add the hot liquid a ladle at a time, stirring, until the rice is creamy and tender (about 18 minutes).",`Off the heat, stir in ${[has("parmigiano")&&"the parmigiano",has("butter")&&"a little butter",has("lemon")&&"lemon zest"].filter(Boolean).join(", ")||"a drizzle of oil"}.`,finish()],
+    why:"Rice and vegetables are low purine, and it's cooked in water or vegetable broth, not meat stock."});}}
+
+  // 5 frittata
+  {const v=all(["potato",...SAUTE,"tomato"]).slice(0,3);if(has("eggs")&&(v.length||cheese)){
+   add({kind:"main",title:`Frittata with ${v.length?frList(v.slice(0,2)):FRI[cheese].s}`,time:"25 min",score:3+(attack?1.5:0)+v.length*.3,ids:["eggs",...v,...arom,"parmigiano","feta","mozzarella",...herbs,fat],
+    steps:[v.length?`Slice the ${frList([...v,...arom])} thinly and cook in ${fatTxt} on medium for 10–12 minutes until soft${v.includes("potato")?" (potatoes golden)":""}.`:`Warm ${fatTxt} in a non-stick pan.`,`Beat the eggs with salt${has("parmigiano")?", the parmigiano":""}${herbs.length?", and the "+frList(herbs):""}.`,`Pour over the vegetables${has("feta")||has("mozzarella")?`, dot with the ${has("feta")?"feta":"mozzarella"}`:""}, and cook on low 6–8 minutes until the edges set.`,"Flip with a plate and cook 3 minutes more (or finish under the oven grill).","Good warm or cold the next day."],
+    why:"Eggs are a protein with almost no purines: a great swap for meat."});}}
+
+  // 6 gnocchi
+  {if(has("gnocchi")&&(tom||cheese||all(SAUTE).length)){const sv=all(SAUTE).slice(0,2);
+   add({kind:"pasta",title:tom?"Gnocchi alla sorrentina":`Gnocchi with ${sv.length?frList(sv):FRI[cheese].s}`,time:"20 min",score:4+sv.length*.2,ids:["gnocchi",tom,...sv,...arom,"mozzarella","parmigiano","ricotta",...herbs,fat],
+    steps:[`Warm ${arom.length?"the "+frList(arom)+" in ":""}${fatTxt}.${sv.length?` Add the ${frList(sv)}, chopped, and cook 6 minutes.`:""}`,tom?`Add the ${FRI[tom].s} and simmer 10 minutes.`:"Add a ladle of water to make a light sauce.","Boil the gnocchi until they float, then lift them into the sauce.",`Stir in ${[has("mozzarella")&&"the mozzarella, cubed",has("ricotta")&&"the ricotta",has("parmigiano")&&"parmigiano"].filter(Boolean).join(" and ")||"a little of the cooking water"} off the heat.`,finish()],
+    why:"Potato gnocchi with vegetables and cheese: low purine comfort food."});}}
+
+  // 7 pappa al pomodoro
+  {const br=first(["bread","wholebread"]);if(br&&tom){
+   add({kind:"soup",title:"Pappa al pomodoro",time:"30 min",score:3+(attack?1.5:0),ids:[br,tom,"garlic","vegbroth","basil","parmigiano",fat],
+    steps:[`Warm ${has("garlic")?"the garlic in ":""}${fatTxt}, add the ${FRI[tom].s} and simmer 10 minutes.`,`Add the bread, torn, and about 600 ml ${has("vegbroth")?"vegetable broth":"water"}. Cook 10 minutes, stirring, until thick.`,"Rest 10 minutes.",finish()],
+    why:"A Tuscan bread and tomato soup: filling, cheap and meat-free."});}}
+
+  // 8 bowl / salad / wrap
+  {const carb=first(["rice","potato","bread","tortilla"]),raw=all(RAW),pr=first(["eggs","mozzarella","feta","cottage",...(attack?[]:["chicken","tuna","cod","salmon","ham"])]);
+   if(carb&&raw.length>=2&&pr){
+    const tt={rice:"Insalata di riso",potato:"Warm potato salad",bread:"Panzanella (bread salad)",tortilla:"Wrap"}[carb];
+    const st=[];
+    if(carb==="rice")st.push("Boil the rice, rinse it under cold water and drain well.");
+    if(carb==="potato")st.push("Boil the potatoes 15 minutes, then cut into chunks.");
+    if(carb==="bread")st.push("Tear the bread into chunks; if it's very hard, sprinkle with a little water.");
+    if(pr==="eggs")st.push("Hard-boil 3 eggs (9 minutes), cool and quarter.");
+    if(pr==="chicken")st.push("Grill or pan-cook the chicken 6 minutes a side, then slice.");
+    if(pr==="cod"||pr==="salmon")st.push(`Bake the ${FRI[pr].s} at 200 °C / 400 °F for 12 minutes, then flake.`);
+    st.push(`Chop the ${frList(raw)}.`);
+    st.push(carb==="tortilla"?`Fill the tortillas with the vegetables and ${FRI[pr].s}${has("yogurt")?", add a spoon of yogurt with lemon":""}, and roll up.`:`Toss everything with the ${FRI[pr].s}, ${has("oil")?"olive oil":"a little oil"}${has("lemon")?", lemon juice":""} and salt.`);
+    st.push(finish());
+    add({kind:"main",title:`${tt} with ${frList(raw.slice(0,2))} & ${FRI[pr].s}`,time:"20 min",score:2.5+(attack?.5:0),ids:[carb,...raw,pr,"yogurt","olives","capers","lemon",...herbs,fat],steps:st,
+     why:"Fresh, filling, and the protein comes from "+FRI[pr].s+"."+(carb==="rice"?" Packs well for a long shift.":"")});}}
+
+  // 9 baked main (not during an attack)
+  {const p=attack?null:first(["chicken","cod","salmon","turkey","pork"]),v=all(["potato",...SAUTE,"tomato"]).slice(0,3);
+   if(p&&v.length){
+    const fish=p==="cod"||p==="salmon";
+    add({kind:"main",title:`Baked ${FRI[p].s} with ${frList(v.slice(0,2))}`,time:fish?"30 min":"45 min",score:4+v.length*.2,ids:[p,...v,...arom,"lemon","rosemary","oregano","parsley","olives","capers","yogurt",fat],
+     steps:["Heat the oven to 210 °C / 410 °F.",`Cut the ${frList(v)} into chunks, toss with ${fatTxt}, salt${has("rosemary")?" and rosemary":""}. Roast ${v.includes("potato")?"20":"10"} minutes.`,`Season the ${FRI[p].s} with ${[has("lemon")&&"lemon",has("garlic")&&"garlic",has("oregano")&&"oregano"].filter(Boolean).join(", ")||"salt and pepper"} and a little oil. Put it on the tray.`,`Roast ${fish?"12–15":"20–25"} minutes more, until cooked through.`,has("yogurt")?"Mix yogurt with lemon and herbs for a quick sauce.":finish()],
+     why:`One modest portion of ${FRI[p].s} with a plate full of low-purine vegetables.`});}}
+
+  // 10 polenta
+  {if(has("polenta")&&(tom||cheese||all(SAUTE).length)){const sv=all(SAUTE).slice(0,2);
+   add({kind:"main",title:`Soft polenta with ${tom?"tomato sauce":sv.length?frList(sv):FRI[cheese].s}`,time:"25 min",score:2.5,ids:["polenta",tom,...sv,...arom,"parmigiano","mozzarella","butter",...herbs,fat],
+    steps:["Bring 800 ml salted water to a boil, whisk in the polenta and cook as the packet says, stirring.",`Meanwhile, cook ${arom.length?"the "+frList(arom)+" ":""}${sv.length?"and the "+frList(sv)+" ":""}in ${fatTxt}${tom?`, then add the ${FRI[tom].s} and simmer 10 minutes`:""}.`,`Stir ${has("parmigiano")?"parmigiano":"a little butter or oil"} into the polenta and spoon the topping over.`,finish()],
+    why:"Corn polenta is low purine and very comforting."});}}
+
+  // 11 smoothie
+  {const base=first(["yogurt","milk","cottage"]),fr=all(FRUIT).slice(0,3);if(base&&fr.length){
+   add({kind:"drink",title:`${fr.includes("cherries")?"Cherry":FRI[fr[0]].s[0].toUpperCase()+FRI[fr[0]].s.slice(1)} ${base==="cottage"?"cottage cheese bowl":"smoothie"}`,time:"5 min",score:1.5+(attack?1:0)+(fr.includes("cherries")?1:0),ids:[base,...fr,"tartcherry","honey","cinnamon","ginger"],
+    steps:base==="cottage"?[`Spoon the cottage cheese into bowls and top with the ${frList(fr)}, chopped.`,`${has("cinnamon")?"Dust with cinnamon.":"Serve right away."}`]:[`Blend the ${frList(fr)} with the ${FRI[base].s}${has("tartcherry")?" and tart cherry juice":""}${has("honey")?" and 1 tsp honey":""}, plus a few ice cubes or a splash of water.`,"Drink right away."],
+    why:(fr.includes("cherries")?"Cherries are linked with fewer attacks, and ":"")+"dairy is linked with lower uric acid. It counts toward your fluids too."});}}
+
+  ideas.sort((a,b)=>b.score-a.score);
+  for(const o of ideas){
+    o.ing=o.ids.map(i=>(o.qo&&o.qo[i])||FRI[i].q).filter(Boolean);
+    if(!o.ids.includes("oil")&&!o.ids.includes("butter")&&o.kind!=="drink")o.ing.push("2 tbsp olive oil (if you have it)");
+    if(o.kind!=="drink")o.ing.push("Salt and pepper");
+    o.notes=o.ids.filter(i=>KEEPNOTE[i]).map(i=>KEEPNOTE[i]);
+    o.unused=[...kept].filter(i=>!o.ids.includes(i)).map(i=>FRI[i].name);
+  }
+  return {ideas,removed,kept:kept.size};
+}
+
+function vFridge(){
+  if(frAttack===null)frAttack=!!activeAttack();
+  const saved=list("myrec").sort((a,b)=>b.t-a.t);
+  return `<div class="card fhero"><h2 style="font-size:28px;margin-bottom:6px">Svuota Frigo</h2>
+  <div>Tap everything you have in the fridge and the house. I'll make a tasty recipe that's good for gout and take out anything that isn't, with the reason why.</div>
+  <div class="opts" style="margin-top:12px"><button class="chip ${frAttack?"sel":""}" data-act="fratt" aria-pressed="${frAttack}">I'm having an attack</button><button class="chip ${frNi?"sel":""}" data-act="frni" aria-pressed="${frNi}">Avoid high-nickel foods</button></div></div>
+  <div class="search" style="margin-top:4px"><input id="frq" type="search" placeholder="Search food (e.g. zucchini, pollo, rice)" value="${esc(frQ)}" aria-label="Search food in the fridge list" autocomplete="off"></div>
+  ${frSel.size?`<div class="kick" id="frsel">Selected: ${esc([...frSel].map(i=>FRI[i]&&FRI[i].name).filter(Boolean).join(", "))}</div>`:`<div class="kick" id="frsel"></div>`}
+  ${FR_CATS.map((c,ci)=>`<div class="frgrp"><div class="fcat">${c}</div><div class="opts">${FR.filter(x=>x.cat===ci).map(x=>`<button class="chip ${frSel.has(x.id)?"sel":""}" data-act="frpick" data-id="${x.id}" data-s="${esc((x.name+" "+itWords(x.name)+" "+itWords(x.s)).toLowerCase())}">${esc(x.name)}</button>`).join("")}</div></div>`).join("")}
+  <div class="empty hide" id="frnone"></div>
+  <div class="frbar"><button class="btn" data-act="frgo" id="frgo">Make my recipe (${frSel.size})</button><button class="btn ghost small" data-act="frclear">Clear</button></div>
+  <div id="fres">${frResult()}</div>
+  ${saved.length?`<h2 style="margin:22px 0 10px">My Svuota Frigo recipes</h2>`+saved.map(r=>`<details class="rec"><summary><div class="ic" style="background:#e3f3d6">${ICONS.bowl}</div><div><h3>${esc(r.title)}</h3><div class="meta">${esc(r.time)} · saved ${fmtDS(r.t)}</div></div><button class="heart on" data-act="delrec" data-id="${r.id}" aria-label="Delete saved recipe">×</button></summary>
+  <div class="body"><div><h4>Ingredients</h4><ul>${r.ing.map(i=>`<li>${esc(i)}</li>`).join("")}</ul></div><div><h4>Steps</h4><ol>${r.steps.map(i=>`<li>${esc(i)}</li>`).join("")}</ol></div><div class="why"><b>Why it's gout-friendly:</b> ${esc(r.why)}</div></div></details>`).join(""):""}`;
+}
+function frResult(){
+  if(!frIdeas)return "";
+  const {ideas,removed}=frIdeas;
+  const rem=removed.length?`<div class="card removed"><h2>Taken out</h2>${removed.map(([n,w])=>`<div class="rm"><b>${esc(n)}</b><span>${esc(w)}</span></div>`).join("")}</div>`:"";
+  if(!ideas.length)return rem+`<div class="card"><h2>Not enough for a meal yet</h2><p>Add a base (pasta, rice, potatoes, bread, gnocchi or eggs) and at least one vegetable, or yogurt with some fruit for something quick.</p></div>`;
+  const o=ideas[frIdx%ideas.length];
+  return rem+`<div class="card frrec"><div class="kick">Idea ${frIdx%ideas.length+1} of ${ideas.length}${frAttack?" · attack-friendly":""}</div><h2 style="font-size:26px;margin:4px 0">${esc(o.title)}</h2><div class="kick">${o.time} · serves 2</div>
+  <div class="body" style="padding:0;margin-top:12px"><div><h4>Ingredients</h4><ul>${o.ing.map(i=>`<li>${esc(i)}</li>`).join("")}</ul></div><div><h4>Steps</h4><ol>${o.steps.map(i=>`<li>${esc(i)}</li>`).join("")}</ol></div>
+  <div class="why"><b>Why it's good for your gout:</b> ${esc(o.why)}${frAttack?" Have it with a big glass of water.":""}</div></div>
+  ${o.notes.length?`<div class="fnote">${o.notes.map(n=>`<div>• ${esc(n)}</div>`).join("")}</div>`:""}
+  ${o.unused.length?`<div class="kick" style="margin-top:10px">Not used this time: ${esc(o.unused.join(", "))}</div>`:""}
+  <div class="brow" style="margin-top:14px">${ideas.length>1?`<button class="btn alt" data-act="frnext">Another idea</button>`:""}<button class="btn" data-act="frsave">Save this recipe</button></div></div>`;
+}
+function frFilter(){const q=frQ.toLowerCase().trim();let any=0;document.querySelectorAll("#view .frgrp").forEach(g=>{let n=0;g.querySelectorAll(".chip").forEach(c=>{const ok=!q||matchQ(c.dataset.s,q);c.classList.toggle("hide",!ok);if(ok)n++});g.classList.toggle("hide",!n);any+=n});const e=$("#frnone");if(e){e.classList.toggle("hide",!(q&&!any));e.textContent=`Nothing called "${frQ.trim()}" in the list. Try another word, or pick the closest item.`}}
+function frShow(scroll){const fs=$("#frsel");if(fs)fs.textContent=frSel.size?"Selected: "+[...frSel].map(i=>FRI[i]&&FRI[i].name).filter(Boolean).join(", "):"";const r=$("#fres");if(r){r.innerHTML=frResult();if(scroll)r.scrollIntoView({behavior:"smooth",block:"start"})}const g=$("#frgo");if(g)g.textContent=`Make my recipe (${frSel.size})`}
+function frAction(act,b){
+  switch(act){
+    case "frpick":{const id=b.dataset.id;frSel.has(id)?frSel.delete(id):frSel.add(id);b.classList.toggle("sel",frSel.has(id));LS.set("mg.fridge",[...frSel]);frShow(false);return true}
+    case "fratt":frAttack=!frAttack;b.classList.toggle("sel",frAttack);b.setAttribute("aria-pressed",frAttack);if(frIdeas){frIdeas=frGenerate();frIdx=0;frShow(false)}return true;
+    case "frni":frNi=!frNi;LS.set("mg.fridgeNi",frNi);b.classList.toggle("sel",frNi);b.setAttribute("aria-pressed",frNi);if(frIdeas){frIdeas=frGenerate();frIdx=0;frShow(false)}return true;
+    case "frgo":if(!frSel.size){toast("Tap what you have first");return true}frIdeas=frGenerate();frIdx=0;frShow(true);return true;
+    case "frnext":frIdx++;frShow(true);return true;
+    case "frclear":frQ="";frSel.clear();LS.set("mg.fridge",[]);frIdeas=null;render();return true;
+    case "frsave":{const o=frIdeas.ideas[frIdx%frIdeas.ideas.length];put("myrec",{id:"r"+uid(),title:o.title,time:o.time,ing:o.ing,steps:o.steps,why:o.why,t:Date.now()});toast("Saved to My Svuota Frigo recipes");return true}
+    case "delrec":confirmSheet("Delete this recipe?","It will be removed from My Svuota Frigo recipes.","Delete",()=>{del("myrec",b.dataset.id);toast("Deleted")});return true;
+  }
+  return false;
+}
+
+/* ============ SHEETS (forms) ============ */
+function openSheet(html,onSubmit){
+  $("#sheet").innerHTML=html;$("#sheetWrap").classList.remove("hide");document.body.style.overflow="hidden";
+  const f=$("#sheet form");if(f&&onSubmit)f.addEventListener("submit",e=>{e.preventDefault();onSubmit(new FormData(f),f)});
+  const fi=$("#sheet [autofocus]");if(fi)setTimeout(()=>fi.focus(),50);
+}
+function closeSheet(){$("#sheetWrap").classList.add("hide");$("#sheet").innerHTML="";document.body.style.overflow=""}
+$("#sheetWrap").addEventListener("click",e=>{if(e.target.id==="sheetWrap"||e.target.closest("[data-close]"))closeSheet()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
+function confirmSheet(title,text,yes,fn){openSheet(`<h2>${title}</h2><p>${text}</p><div class="sbtn"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="cyes">${yes}</button></div>`);$("#cyes").addEventListener("click",()=>{fn();closeSheet()})}
+function painRange(name,val){return `<div class="range"><input type="range" name="${name}" min="0" max="10" value="${val}" oninput="this.nextElementSibling.value=this.value;this.nextElementSibling.style.background=this.value>=7?'var(--bad)':this.value>=4?'var(--mid)':'var(--ok)'"><output style="background:${painCol(val)}">${val}</output></div>`}
+function chipPick(name,opts,sel,multi){return `<div class="opts" data-pick="${name}" data-multi="${multi?1:0}">${opts.map(o=>`<button type="button" class="chip ${sel.includes(o)?"sel":""}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`}
+$("#sheet").addEventListener("click",e=>{const c=e.target.closest("[data-pick] .chip");if(!c)return;const g=c.parentElement;if(g.dataset.multi!=="1")g.querySelectorAll(".chip").forEach(x=>x!==c&&x.classList.remove("sel"));c.classList.toggle("sel")});
+const picked=(name)=>[...document.querySelectorAll(`#sheet [data-pick="${name}"] .chip.sel`)].map(c=>c.dataset.v);
+
+function attackForm(a){
+  const isNew=!a;a=a||{start:Date.now(),pain:6,triggers:[],joint:"Big toe",side:"Right"};
+  openSheet(`<h2>${isNew?"New gout attack":"Edit attack"}</h2><form>
+  <label>When did it start?<input type="datetime-local" name="start" value="${dtl(a.start)}" required></label>
+  <div><div class="kick" style="margin-bottom:6px">Which joint?</div>${chipPick("joint",JOINTS,[a.joint],false)}</div>
+  <div><div class="kick" style="margin-bottom:6px">Side</div>${chipPick("side",["Left","Right","Both"],[a.side],false)}</div>
+  <label>Pain level (0 none – 10 worst)${painRange("pain",a.pain??6)}</label>
+  <div><div class="kick" style="margin-bottom:6px">What might have caused it? (pick any)</div>${chipPick("trig",TRIGGERS,a.triggers||[],true)}</div>
+  <label>Notes<textarea name="notes" placeholder="What did you eat or drink the day before? Swelling, redness…">${esc(a.notes||"")}</textarea></label>
+  ${!isNew&&a.end?`<label>When did it end?<input type="datetime-local" name="end" value="${dtl(a.end)}"></label>`:""}
+  <div class="sbtn"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">Save</button></div></form>`,
+  fd=>{const st=new Date(fd.get("start")).getTime();if(!st){toast("Pick a start date");return}
+    const it=Object.assign({},a,{id:a.id||"a"+uid(),start:st,joint:picked("joint")[0]||"",side:picked("side")[0]||"",pain:+fd.get("pain"),triggers:picked("trig"),notes:fd.get("notes").trim()});
+    if(fd.get("end")){const en=new Date(fd.get("end")).getTime();it.end=en&&en>=st?en:it.end}
+    if(!it.checks)it.checks=[];
+    put("attacks",it);closeSheet();toast(isNew?"Attack logged. Drink extra water today.":"Saved");});
+}
+function painForm(a){
+  openSheet(`<h2>How's the pain?</h2><form><div class="kick">${esc(a.joint||"")} · day ${attackDays(a)}</div>
+  <label>Pain now${painRange("p",attackLast(a))}</label>
+  <label>Note (optional)<input name="n" placeholder="Swelling down, can walk a bit…"></label>
+  <div class="sbtn"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">Save</button></div></form>`,
+  fd=>{const it=Object.assign({},a,{checks:[...(a.checks||[]),{t:Date.now(),p:+fd.get("p"),n:fd.get("n").trim()}]});put("attacks",it);closeSheet();toast("Pain updated")});
+}
+function endForm(a){
+  openSheet(`<h2>Attack is over</h2><form><label>When did it end?<input type="datetime-local" name="end" value="${dtl(Date.now())}" required></label>
+  <div class="sbtn"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">Save</button></div></form>`,
+  fd=>{const en=new Date(fd.get("end")).getTime();if(!en||en<a.start){toast("End must be after the start");return}put("attacks",Object.assign({},a,{end:en}));closeSheet();toast("Glad it's over. Counter restarted.")});
+}
+function medForm(m){
+  const isNew=!m;m=m||{name:"",amt:"",kind:"attack"};
+  const sugg=MEDNAMES.filter(n=>!list("meds").some(x=>x.name.toLowerCase()===n.toLowerCase()));
+  openSheet(`<h2>${isNew?"Add a medicine":"Edit medicine"}</h2><form>
+  <label>Name<input name="name" value="${esc(m.name)}" required list="mednames" autocomplete="off" ${isNew?"autofocus":""}></label>
+  <datalist id="mednames">${sugg.map(n=>`<option value="${n}">`).join("")}</datalist>
+  <label>Dose as prescribed<input name="amt" value="${esc(m.amt||"")}" placeholder="e.g. as written on your label"></label>
+  <div><div class="kick" style="margin-bottom:6px">Type</div>${chipPick("kind",Object.values(MEDKINDS).map(k=>k.t),[(MEDKINDS[m.kind]||MEDKINDS.other).t],false)}</div>
+  <div class="lnote">Daily medicines show up on the Today screen with a tick button.</div>
+  <div class="sbtn">${isNew?"":`<button type="button" class="btn ghost" id="mdel">Delete</button>`}<button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">Save</button></div></form>`,
+  fd=>{const name=fd.get("name").trim();if(!name)return;const kt=picked("kind")[0];const kind=Object.keys(MEDKINDS).find(k=>MEDKINDS[k].t===kt)||"other";
+    put("meds",Object.assign({},m,{id:m.id||"m"+uid(),name,amt:fd.get("amt").trim(),kind}));closeSheet();toast("Saved")});
+  const d=$("#mdel");if(d)d.addEventListener("click",()=>confirmSheet("Delete "+esc(m.name)+"?","Past pills you logged stay in your history.","Delete",()=>{del("meds",m.id);toast("Deleted")}));
+}
+function doseForm(){
+  const meds=list("meds").sort((a,b)=>a.name.localeCompare(b.name));
+  const a=activeAttack();
+  if(!meds.length){openSheet(`<h2>Log a pill</h2><p>First add your medicines (name and the dose on your label), then logging a pill takes one tap.</p><div class="sbtn"><button class="btn ghost" data-close>Cancel</button><button class="btn" id="gonew">Add a medicine</button></div>`);$("#gonew").addEventListener("click",()=>medForm());return}
+  const def=meds.find(m=>a?m.kind==="attack":m.kind==="daily")||meds[0];
+  openSheet(`<h2>Log a pill</h2><form>
+  <label>Medicine<select name="med">${meds.map(m=>`<option value="${m.id}" ${m.id===def.id?"selected":""}>${esc(m.name)}</option>`).join("")}</select></label>
+  <label>Amount taken<input name="amt" value="${esc(def.amt||"")}" placeholder="e.g. 1 tablet"></label>
+  <label>When<input type="datetime-local" name="t" value="${dtl(Date.now())}" required></label>
+  ${a?`<label style="display:flex;align-items:center;gap:10px;font-weight:700"><input type="checkbox" name="att" checked style="width:24px;min-height:24px"> For the current attack (${esc(a.joint||"")})</label>`:""}
+  <label>Note (optional)<input name="note" placeholder="With food, felt better after…"></label>
+  <div class="sbtn"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">Save</button></div></form>`,
+  fd=>{const m=meds.find(x=>x.id===fd.get("med"));const t=new Date(fd.get("t")).getTime()||Date.now();
+    put("doses",{id:"d"+uid(),t,med:m.id,name:m.name,amt:fd.get("amt").trim(),att:a&&fd.get("att")?a.id:"",note:fd.get("note").trim()});closeSheet();toast("Logged "+m.name)});
+  $("#sheet select").addEventListener("change",e=>{const m=meds.find(x=>x.id===e.target.value);$("#sheet [name=amt]").value=m.amt||""});
+}
+function openSettings(){
+  const c=cfg();
+  openSheet(`<h2>Settings</h2><form>
+  <label>Your name (for the greeting)<input name="name" value="${esc(c.name)}"></label>
+  <div class="two"><label>Daily water goal (glasses)<input type="number" name="goal" min="1" max="30" value="${c.goal}" inputmode="numeric"></label>
+  <label>Glass size (ml)<input type="number" name="ml" min="100" max="1000" step="10" value="${c.ml}" inputmode="numeric"></label></div>
+  <div class="lnote">Many doctors suggest 2–3 litres a day for gout, more on hot days and long shifts. Ask yours what fits you, especially if you have kidney or heart problems.</div>
+  <div class="sbtn"><button type="button" class="btn ghost" data-close>Cancel</button><button class="btn">Save</button></div>
+  <hr style="border:0;border-top:1px solid var(--line);width:100%">
+  <div class="kick">Signed in as ${esc(session.email)}</div>
+  <div class="sbtn"><button type="button" class="btn alt" id="sync1">Sync now</button><button type="button" class="btn alt" id="sout">Sign out</button></div>
+  <div class="lnote">Signing out removes your data from this device. It stays safe in your account.</div>
+  </form>`,
+  fd=>{put("cfg",{id:"main",name:fd.get("name").trim(),goal:Math.max(1,Math.min(30,+fd.get("goal")||10)),ml:Math.max(100,Math.min(1000,+fd.get("ml")||250))});closeSheet();toast("Saved")});
+  $("#sout").addEventListener("click",()=>confirmSheet("Sign out?","Your data stays in your account. You can sign in again on any device.","Sign out",()=>signOut()));
+  $("#sync1").addEventListener("click",()=>{closeSheet();push()});
+}
+async function copyReport(){
+  const since=Date.now()-182*dayMs;
+  const at=list("attacks").filter(a=>a.start>since).sort((a,b)=>a.start-b.start);
+  const ds=list("doses").filter(d=>d.t>since);
+  const lines=["My Gout – summary (last 6 months)",`Attacks: ${at.length}`,""];
+  at.forEach(a=>{lines.push(`• ${fmtD(a.start)}${a.end?" to "+fmtD(a.end):" (ongoing)"} – ${a.joint||""}${a.side?" ("+a.side+")":""}, ${attackDays(a)} day(s), max pain ${attackPainMax(a)}/10`+((a.triggers||[]).length?`, possible triggers: ${a.triggers.join(", ")}`:"")+(a.notes?`. Notes: ${a.notes}`:""));
+    const p=ds.filter(d=>d.att===a.id);if(p.length){const m={};p.forEach(d=>m[d.name]=(m[d.name]||0)+1);lines.push("   Pills: "+Object.entries(m).map(([k,v])=>`${k} ×${v}`).join(", "))}});
+  const meds=list("meds");if(meds.length){lines.push("","Medicines:");meds.forEach(m=>lines.push(`• ${m.name}${m.amt?" – "+m.amt:""} (${(MEDKINDS[m.kind]||MEDKINDS.other).t})`))}
+  const w=[...Array(30)].map((_,i)=>waterOn(ymd(Date.now()-i*dayMs)));lines.push("",`Water: average ${(w.reduce((s,x)=>s+x,0)/30).toFixed(1)} glasses a day over the last 30 days (${cfg().ml} ml glass).`);
+  const txt=lines.join("\n");
+  try{await navigator.clipboard.writeText(txt);toast("Summary copied. Paste it in an email or message.")}
+  catch(e){openSheet(`<h2>Summary for your doctor</h2><textarea style="min-height:300px" readonly>${esc(txt)}</textarea><div class="sbtn"><button class="btn" data-close>Done</button></div>`)}
+}
+
+/* ============ ACTIONS ============ */
+$("#view").addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]");if(!b)return;
+  const act=b.dataset.act,id=b.dataset.id;
+  const A=id?S.attacks[id]:null;
+  if(act==="delrec"){e.preventDefault();e.stopPropagation()}
+  if(act.startsWith("fr")||act==="delrec"){frAction(act,b);return}
+  if(act==="fav"){e.preventDefault();e.stopPropagation()}
+  switch(act){
+    case "w+":setWater(waterOn(today())+1);if(waterOn(today())===cfg().goal)toast("Water goal reached!");break;
+    case "w-":setWater(waterOn(today())-1);break;
+    case "setw":setWater(+b.dataset.n);break;
+    case "newatt":attackForm();break;
+    case "editatt":attackForm(A);break;
+    case "delatt":confirmSheet("Delete this attack?","This can't be undone.","Delete",()=>{del("attacks",id);toast("Deleted")});break;
+    case "pain":painForm(A);break;
+    case "end":endForm(A);break;
+    case "dose":doseForm();break;
+    case "newmed":medForm();break;
+    case "editmed":medForm(S.meds[id]);break;
+    case "deldose":del("doses",id);toast("Removed");break;
+    case "daily":{const m=S.meds[id];const took=dosesOn(today()).find(d=>d.med===id);if(took){del("doses",took.id);toast("Unmarked")}else{put("doses",{id:"d"+uid(),t:Date.now(),med:id,name:m.name,amt:m.amt||"",att:"",note:""});toast(m.name+" taken")}break}
+    case "go":location.hash=b.dataset.to;break;
+    case "tier":foodTier=b.dataset.t;render();break;
+    case "meal":recMeal=b.dataset.m;render();break;
+    case "srv":{const x=RECIPES.find(r=>r.id===id);const d=+b.dataset.d;const n=d===0?x.serves:Math.max(1,Math.min(12,srvOf(x)+d));if(n===x.serves)delete recServ[id];else recServ[id]=n;LS.set("mg.serv",recServ);
+      $("#ing-"+id).innerHTML=recIngHtml(x);$("#sv-"+id).textContent=n;$("#sm-"+id).textContent=n;$("#sr-"+id).classList.toggle("hide",n===x.serves);$("#sn-"+id).classList.toggle("hide",n===x.serves);break}
+    case "fav":{const f=S.favs[id];if(f&&!f.x)del("favs",id);else put("favs",{id,on:1});break}
+    case "report":copyReport();break;
+    case "flaresoups":recMeal="Attack days";location.hash="recipes";break;
+  }
+});
+$("#view").addEventListener("input",e=>{const id=e.target.id;if(id==="fq"){foodQ=e.target.value;renderFoodList()}else if(id==="rq"){recQ=e.target.value;recFilter()}else if(id==="frq"){frQ=e.target.value;frFilter()}});
+
+/* ============ START ============ */
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")refresh()});
+setInterval(()=>{if(document.visibilityState==="visible")refresh()},60000);
+window.addEventListener("online",()=>{if(session)push()});
+if(session&&session.refreshToken)startSession(session);
+}
+</script>
+</body>
+</html>
