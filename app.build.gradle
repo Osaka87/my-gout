@@ -1,0 +1,41 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.antonio.mygout'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.antonio.mygout'
+        minSdk 26
+        targetSdk 36
+        versionCode Integer.parseInt(System.getenv('GITHUB_RUN_NUMBER') ?: '1')
+        versionName '1.' + (System.getenv('GITHUB_RUN_NUMBER') ?: '0')
+    }
+
+    signingConfigs {
+        // fixed key kept in the repo so every new APK installs over the old one
+        shared {
+            storeFile file('mygout.keystore')
+            storePassword 'mygout'
+            keyAlias 'mygout'
+            keyPassword 'mygout'
+        }
+    }
+
+    buildTypes {
+        debug { signingConfig signingConfigs.shared }
+        release { minifyEnabled false; signingConfig signingConfigs.shared }
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}

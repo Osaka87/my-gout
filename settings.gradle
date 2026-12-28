@@ -1,0 +1,25 @@
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = 'MyGout'
+include ':app'
+
+gradle.buildFinished { result ->
+    if (result.failure != null) {
+        println "===== ERROR SUMMARY ====="
+        def t = result.failure
+        while (t != null) { println "> " + t.toString(); t = t.cause }
+        println "========================="
+    }
+}
