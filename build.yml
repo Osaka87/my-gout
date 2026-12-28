@@ -1,0 +1,74 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
+      - name: Put the files in their folders
+        shell: bash
+        run: |
+          mkdir -p app/src/main/java/com/antonio/mygout
+          cp app.build.gradle app/build.gradle
+          cp AndroidManifest.xml app/src/main/AndroidManifest.xml
+          cp MainActivity.java app/src/main/java/com/antonio/mygout/
+          test -f index.html || { echo 'index.html is missing - upload it to the repo'; exit 1; }
+      - name: Signing key (made once, then kept so updates install over the old app)
+        shell: bash
+        run: |
+          if [ ! -f app/mygout.keystore ]; then
+            keytool -genkeypair -keystore app/mygout.keystore -storepass mygout -keypass mygout -alias mygout -keyalg RSA -keysize 2048 -validity 10000 -dname 'CN=My Gout' -noprompt
+            git config user.name github-actions
+            git config user.email actions@github.com
+            git add app/mygout.keystore
+            git commit -m 'Add signing key'
+            git push
+          fi
+      - name: Icons and app page
+        shell: bash
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq librsvg2-bin
+          for d in mdpi:48 hdpi:72 xhdpi:96 xxhdpi:144 xxxhdpi:192; do n=${d%%:*}; s=${d##*:}; mkdir -p app/src/main/res/mipmap-$n; rsvg-convert -w $s -h $s icon.svg -o app/src/main/res/mipmap-$n/ic_launcher.png; done
+          mkdir -p app/src/main/assets
+          cp index.html app/src/main/assets/index.html
+      - name: Build APK
+        shell: bash
+        run: gradle assembleDebug --no-daemon --console=plain 2>&1 | tee build.log; test -f app/build/outputs/apk/debug/app-debug.apk
+      - name: Save results to the build-output branch
+        if: always()
+        shell: bash
+        run: |
+          mkdir out
+          tail -n 120 build.log > out/build-tail.log || true
+          cp app/build/outputs/apk/debug/app-debug.apk out/MyGout.apk || true
+          cd out
+          git init -q
+          git checkout -q -b build-output
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add .
+          git commit -qm "Build output"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" build-output
+      - name: Publish release
+        if: success()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk MyGout.apk
+          gh release create v1.${{ github.run_number }} MyGout.apk --title "My Gout 1.${{ github.run_number }}" --notes "Install MyGout.apk on your phone."
